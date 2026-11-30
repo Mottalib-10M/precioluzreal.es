@@ -7,8 +7,8 @@ import { displayDate } from '../../lib/format';
 const lang = 'es';
 ---
 <PageLayout title={`Contacto – ${SITE_NAMES[lang]}`} description="Contacto de Precio Luz Real: señala un precio, un impuesto o un cálculo que no cuadra. Respondemos por correo y cada corrección queda fechada en el sitio. Sin teléfonos." lang={lang} noindex={true} breadcrumbs={[{ label: 'Contacto' }]} showAuthor={false}>
+  <h1 slot="bandeau" class="text-3xl font-bold md:text-4xl">Contacto</h1>
   <div class="prose prose-slate max-w-none">
-    <h1>Contacto</h1>
     <p>Escribe a <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Leemos todo lo que tenga que ver con los cálculos. No hay teléfono y no te llamaremos.</p>
     <h2>Señalar un error</h2>
     <p>¿Un precio no coincide con el de Red Eléctrica, un impuesto ha cambiado o tu factura no cuadra con el simulador? Indica la página, la fecha y la hora, y si puedes un enlace a la fuente oficial. Las correcciones se apuntan con fecha en el fichero de parámetros y aparecen en todas las páginas a la vez.</p>

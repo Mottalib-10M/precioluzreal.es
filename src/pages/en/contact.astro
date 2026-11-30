@@ -7,8 +7,8 @@ import { displayDate } from '../../lib/format';
 const lang = 'en';
 ---
 <PageLayout title={`Contact – ${SITE_NAMES[lang]}`} description="Contact Precio Luz Real: report a price, a tax rate or a calculation that does not add up. We reply by email and every correction is dated on the site. No phone calls, ever." lang={lang} noindex={true} breadcrumbs={[{ label: 'Contact' }]} showAuthor={false}>
+  <h1 slot="bandeau" class="text-3xl font-bold md:text-4xl">Contact</h1>
   <div class="prose prose-slate max-w-none">
-    <h1>Contact</h1>
     <p>Write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. We read everything about the calculations. There is no phone line and we will not call you.</p>
     <h2>Report an error</h2>
     <p>Does a price not match Red Eléctrica’s, has a tax changed, or does your bill not match the calculator? Give the page, the date and hour, and if possible a link to the official source. Corrections go into the parameter file with a date and show on every page at once.</p>

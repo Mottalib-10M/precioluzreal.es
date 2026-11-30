@@ -5,15 +5,17 @@ function labelColor(hex: string): string {
   const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   return (1.05) / (L + 0.05) >= 4.5 ? '#ffffff' : '#0f172a';
 }
-export default function StackedBar({ segments, total, ariaPrefix }: { segments: Segment[]; total: number; ariaPrefix: string }) {
+export default function StackedBar({ segments, total, ariaPrefix, lang = 'es' }: { segments: Segment[]; total: number; ariaPrefix: string; lang?: string }) {
   if (total <= 0) return null;
-  const desc = segments.filter((s) => s.value / total >= 0.005).map((s) => `${s.label}: ${((s.value / total) * 100).toFixed(1)} %`).join(', ');
+  // Pourcentage au format de la langue de la page : « 64.0% » en anglais, « 64,0 % » en espagnol.
+  const fp = (x: number, d: number) => x.toLocaleString(lang === 'en' ? 'en-GB' : 'es-ES', { minimumFractionDigits: d, maximumFractionDigits: d }) + (lang === 'en' ? '%' : '\u00a0%');
+  const desc = segments.filter((s) => s.value / total >= 0.005).map((s) => `${s.label}: ${fp((s.value / total) * 100, 1)}`).join(', ');
   return (
     <div role="img" aria-label={`${ariaPrefix}: ${desc}`}>
       <div className="flex h-9 overflow-hidden rounded-lg">
         {segments.map((s, i) => {
           const pct = (s.value / total) * 100; if (pct < 0.5) return null;
-          return <div key={i} className="flex items-center justify-center text-xs font-medium" style={{ width: `${pct}%`, backgroundColor: s.color, color: labelColor(s.color), minWidth: pct > 3 ? undefined : '4px' }} title={`${s.label}: ${pct.toFixed(1)} %`}>{pct > 9 && <span className="truncate px-1">{pct.toFixed(0)} %</span>}</div>;
+          return <div key={i} className="flex items-center justify-center text-xs font-medium" style={{ width: `${pct}%`, backgroundColor: s.color, color: labelColor(s.color), minWidth: pct > 3 ? undefined : '4px' }} title={`${s.label}: ${fp(pct, 1)}`}>{pct > 9 && <span className="truncate px-1">{fp(pct, 0)}</span>}</div>;
         })}
       </div>
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">

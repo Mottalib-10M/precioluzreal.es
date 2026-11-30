@@ -5,7 +5,7 @@
  */
 import NumberField from '../ui/NumberField';
 import SelectField from '../ui/SelectField';
-import { Frame, ResultPanel, T, eur, kwh, nr, useParams, type L } from './kit';
+import { Frame, Lineas, ResultPanel, T, eur, kwh, nr, useParams, type L } from './kit';
 import { factura, repartoPerfil, POT_P1_PVPC, POT_P2_PVPC } from '../../lib/engine/factura';
 import { limiteKwh } from '../../lib/engine/bono';
 import { P } from '../../lib/engine/params';
@@ -49,7 +49,7 @@ export default function FacturaCalc({ lang, mode = 'factura', datos, precioLibre
     ...(f.descuentoBono > 0 ? [{ label: T(lang, `Descuento bono social (${nr(desc * 100, lang, 1)} %, ${nr(f.kwhConDescuento, lang)} kWh con descuento)`, `Social discount (${nr(desc * 100, lang, 1)}%, ${nr(f.kwhConDescuento, lang)} kWh discounted)`), value: `−${eur(f.descuentoBono, lang)}` }] : []),
     { label: T(lang, `Impuesto eléctrico (${nr(f.imp.iee * 100, lang, 2)} %)`, `Electricity tax (${nr(f.imp.iee * 100, lang, 2)}%)`), value: eur(f.iee, lang) },
     { label: T(lang, 'Alquiler del contador', 'Meter rental'), value: eur(f.contador, lang) },
-    { label: `${ind} (${nr(f.imp.iva * 100, lang, 0)} %)`, value: eur(f.indirecto, lang) },
+    { label: `${lang === 'en' && ind === 'IVA' ? 'VAT' : ind} (${nr(f.imp.iva * 100, lang, 0)}${lang === 'en' ? '' : '\u00a0'}%)`, value: eur(f.indirecto, lang) },
     ...(mode === 'comparar' ? [
       { label: T(lang, `Con tu precio fijo (${kwh(v.lib / 100, lang)} y ${nr(v.plib / 100, lang, 4)} €/kW·día)`, `With your fixed price (${kwh(v.lib / 100, lang)} and ${nr(v.plib / 100, lang, 4)} €/kW·day)`), value: eur(libre.total, lang), strong: true },
       { label: libre.total > f.total ? T(lang, 'El PVPC te ahorraría', 'PVPC would save you') : T(lang, 'El precio fijo te ahorraría', 'The fixed price would save you'), value: eur(Math.abs(libre.total - f.total), lang) },
@@ -73,7 +73,7 @@ export default function FacturaCalc({ lang, mode = 'factura', datos, precioLibre
           <NumberField id="fc-kwh" label={T(lang, 'Consumo en 30 días', 'Use over 30 days')} value={v.kwh} onChange={set('kwh')} unit="kWh" min={0} max={5000} lang={lang} help={T(lang, 'En tu factura: «consumo» o «energía consumida».', 'On your bill: “consumo” (energy used).')} />
           <NumberField id="fc-kw" label={T(lang, 'Potencia contratada', 'Contracted power')} value={v.kw} onChange={set('kw')} unit="kW" min={0.5} max={15} decimals={2} lang={lang} />
         </div>
-        <div className="grid grid-cols-2 gap-x-4">
+        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
           <SelectField id="fc-r" label={T(lang, 'Dónde vives', 'Where you live')} value={String(v.r)} onChange={(x) => set('r')(Number(x))} options={opcionesRegion(lang, true)} />
           <SelectField id="fc-b" label={T(lang, 'Bono social', 'Social discount')} value={String(v.b)} onChange={(x) => set('b')(Number(x))} options={[{ value: '0', label: T(lang, 'No', 'No') }, { value: '1', label: T(lang, `Vulnerable (${nr(P.bono_social.descuento_vulnerable * 100, lang, 1)} %)`, `Vulnerable (${nr(P.bono_social.descuento_vulnerable * 100, lang, 1)}%)`) }, { value: '2', label: T(lang, `Vulnerable severo (${nr(P.bono_social.descuento_severo * 100, lang, 1)} %)`, `Severely vulnerable (${nr(P.bono_social.descuento_severo * 100, lang, 1)}%)`) }]} />
         </div>
@@ -86,7 +86,8 @@ export default function FacturaCalc({ lang, mode = 'factura', datos, precioLibre
         )}
         <p className="text-sm text-navy-700">{T(lang, `Precios PVPC reales de ${periodo}, hora a hora, con el reparto de consumo tipo que publica Red Eléctrica. Peajes, cargos e impuestos de ${P.year} del BOE.`, `Actual hourly PVPC prices for ${periodo}, with Red Eléctrica’s standard consumption profile. ${P.year} tolls, charges and taxes from the BOE.`)}</p>
       </>}
-      result={<ResultPanel lang={lang} head={mode === 'comparar' ? T(lang, 'Factura PVPC de 30 días', '30-day PVPC bill') : T(lang, 'Tu factura PVPC de 30 días', 'Your 30-day PVPC bill')} value={eur(f.total, lang)} sub={T(lang, `${eur(f.total / Math.max(1, v.kwh), lang, 3)} por kWh, todo incluido`, `${eur(f.total / Math.max(1, v.kwh), lang, 3)} per kWh, all included`)} rows={rows} methodHref={methodHref}
+      after={<div className="mt-6" aria-live="polite"><p className="text-sm font-semibold text-navy-900">{T(lang, 'Desglose de la factura', 'Bill breakdown')}</p><Lineas rows={rows} className="mt-2" /></div>}
+      result={<ResultPanel lang={lang} head={mode === 'comparar' ? T(lang, 'Factura PVPC de 30 días', '30-day PVPC bill') : T(lang, 'Tu factura PVPC de 30 días', 'Your 30-day PVPC bill')} value={eur(f.total, lang)} sub={T(lang, `${eur(f.total / Math.max(1, v.kwh), lang, 3)} por kWh, todo incluido`, `${eur(f.total / Math.max(1, v.kwh), lang, 3)} per kWh, all included`)} rows={[]} methodHref={methodHref}
         bar={{ segments: segs, total: segs.reduce((s, x) => s + x.value, 0), aria: T(lang, 'Reparto de la factura', 'Bill breakdown') }}
         hyp={T(lang, `Potencia con peajes, cargos y margen de comercialización del PVPC (${nr(POT_P1_PVPC, lang, 3)} y ${nr(POT_P2_PVPC, lang, 3)} €/kW·año en punta-llano y valle), misma potencia en los dos periodos, contador monofásico, impuestos del día de hoy.`, `Power with PVPC tolls, charges and retail margin (${nr(POT_P1_PVPC, lang, 3)} and ${nr(POT_P2_PVPC, lang, 3)} €/kW·year for peak-standard and off-peak), same power in both periods, single-phase meter, today’s taxes.`)}
         copyText={`${T(lang, 'Factura PVPC 30 días', '30-day PVPC bill')}: ${eur(f.total, lang)}`} />}

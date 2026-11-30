@@ -82,7 +82,7 @@ export default function AparatoCalc({ lang, aparato, datos, precioLibre, methodH
             <SelectField id={`ap-${aparato}-ini`} label={T(lang, 'Hora de inicio', 'Start time')} value={String(Math.round(ini * 2) / 2)} onChange={(x) => set('ini')(Number(x))} options={horasOpts} />
           </div>
           {aparato === 'coche' ? (<>
-            <div className="grid grid-cols-2 gap-x-4">
+            <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
               <NumberField id="ap-coche-bat" label={T(lang, 'Batería', 'Battery')} value={v.tam} onChange={set('tam')} unit="kWh" min={10} max={200} lang={lang} help={T(lang, 'Capacidad útil, en la ficha del coche.', 'Usable capacity, from the car’s spec sheet.')} />
               <SelectField id="ap-coche-kw" label={T(lang, 'Punto de carga', 'Charge point')} value={String(v.cls)} onChange={(x) => set('cls')(Number(x))} options={A.coche.potencias_tipicas_kw.map((k, i) => ({ value: String(i), label: i === 0 ? T(lang, `Enchufe doméstico ${nr(k, lang, 1)} kW (10 A)`, `Household socket ${nr(k, lang, 1)} kW (10 A)`) : i === 1 ? T(lang, `Enchufe reforzado ${nr(k, lang, 1)} kW (16 A)`, `Reinforced socket ${nr(k, lang, 1)} kW (16 A)`) : T(lang, `Wallbox ${nr(k, lang, 1)} kW (32 A)`, `Wallbox ${nr(k, lang, 1)} kW (32 A)`) }))} />
             </div>
@@ -96,7 +96,7 @@ export default function AparatoCalc({ lang, aparato, datos, precioLibre, methodH
               <NumberField id="ap-gen-dur" label={T(lang, 'Tiempo de uso', 'Time in use')} value={v.dur} onChange={set('dur')} unit="h" min={0.25} max={24} decimals={2} lang={lang} />
             </div>
           ) : (<>
-            <div className="grid grid-cols-2 gap-x-4">
+            <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
               <NumberField id={`ap-${aparato}-tam`} label={aparato === 'lavadora' ? T(lang, 'Capacidad', 'Capacity') : aparato === 'lavavajillas' ? T(lang, 'Servicios', 'Place settings') : T(lang, 'Volumen', 'Volume')} value={v.tam} onChange={set('tam')} unit={aparato === 'lavadora' ? 'kg' : aparato === 'lavavajillas' ? T(lang, 'serv.', 'sets') : 'l'} min={1} max={aparato === 'horno' ? 150 : 20} lang={lang} />
               <SelectField id={`ap-${aparato}-cls`} label={T(lang, 'Clase energética', 'Energy class')} value={String(v.cls)} onChange={(x) => set('cls')(Number(x))} options={clases.map((c, i) => ({ value: String(i), label: c }))} />
             </div>

@@ -7,7 +7,7 @@ const lang = 'en';
 const code = `<iframe src="${SITE_URL}/embed/electricity-price/" title="Spain electricity price today with taxes" width="100%" height="1500" style="border:0;max-width:1100px" loading="lazy"></iframe>`;
 ---
 <PageLayout title="Embed the Spain electricity price calculator – Precio Luz Real" description="Copy the code and paste today’s and tomorrow’s PVPC price with taxes into your site. Expat forums, blogs and local news sites use it free of charge, with a visible link." lang={lang} noindex={true} jsonLd={[breadcrumbSchema([{ name: 'Home', path: route('home', lang) }, { name: 'Widget', path: route('widget', lang) }])]} breadcrumbs={[{ label: 'Widget' }]} showAuthor={false}>
-  <header class="mb-6">
+  <header slot="bandeau" class="mb-0">
     <h1 class="text-3xl font-bold text-navy-900 md:text-4xl">Embed the electricity price calculator</h1>
     <p class="mt-3 text-lg text-navy-700">Copy the code and paste it into your page. It updates itself every evening with Red Eléctrica’s price.</p>
   </header>

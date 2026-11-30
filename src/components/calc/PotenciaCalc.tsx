@@ -39,7 +39,7 @@ export default function PotenciaCalc({ lang, datos, methodHref }: Props) {
   return (
     <Frame
       form={<>
-        <div className="grid grid-cols-2 gap-x-4">
+        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
           <NumberField id="po-act" label={T(lang, 'Potencia actual', 'Current power')} value={v.act} onChange={set('act')} unit="kW" min={0.5} max={15} decimals={2} lang={lang} help={T(lang, 'En la factura: «potencia contratada».', 'On the bill: “potencia contratada”.')} />
           <SelectField id="po-nueva" label={T(lang, 'Potencia que valoras', 'Power you are considering')} value={String(v.nueva)} onChange={(x) => set('nueva')(Number(x))} options={opts} />
         </div>

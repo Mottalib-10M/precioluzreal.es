@@ -35,7 +35,7 @@ const faqs = es ? [
 ];
 ---
 <PageLayout title={title} description={description} lang={lang} jsonLd={[webPageSchema({ name: h1, description, path, lang }), breadcrumbSchema([{ name: es ? 'Inicio' : 'Home', path: route('home', lang) }, { name: h1, path }]), faqSchema(faqs, lang)]} faqs={faqs} breadcrumbs={[{ label: h1 }]}>
-  <header class="mb-6"><h1 class="text-3xl font-bold text-navy-900 md:text-4xl">{h1}</h1></header>
+  <header slot="bandeau" class="mb-0"><h1 class="text-3xl font-bold text-navy-900 md:text-4xl">{h1}</h1></header>
   {es ? (
   <div class="prose prose-slate max-w-none">
     <p>Precio Luz Real convierte el precio oficial del PVPC en lo que paga un hogar. Los precios horarios vienen del archivo público n.º 70 de e·sios, de Red Eléctrica, que un programa descarga varias veces cada tarde a partir de las 20:40 (hora de Madrid), de nuevo después de medianoche y a primera hora de la tarde, y que reconstruye el sitio cada vez. El sitio guarda los {ESTADO.diasHistorico} últimos días, del <time datetime={fechas[0]}>{displayDate(fechas[0], tag)}</time> al <time datetime={fechas[fechas.length - 1]}>{displayDate(fechas[fechas.length - 1], tag)}</time>. Los valores regulados están en un fichero de parámetros revisado el <time datetime={P.retrieved_at}>{displayDate(P.retrieved_at, tag)}</time>, con la norma del BOE de cada uno.</p>

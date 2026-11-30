@@ -77,7 +77,7 @@ ${h.table(['Línea', 'Cómo se calcula', 'En el ejemplo'], [
       return [
         { q: 'Why does my real bill differ from the calculator?', a: `Because your hour-by-hour pattern is not Red Eléctrica’s standard profile, your billing period does not match these 30 days and your off-peak power may differ. With a smart meter the retailer uses your actual hourly use; the calculator uses the official profile when it does not know it.` },
         { q: 'How much would a lower power save?', a: `With the same consumption and 3.45 kW instead of 4.6 kW, this 30-day bill would drop from ${h.eur(v.f.total, 2)} to ${h.eur(v.f2.total, 2)}. Power is paid every day even if you use nothing; before lowering it, check the switch will not trip with the appliances you run together.` },
-        { q: 'What is the social-discount funding line on the bill?', a: `It is the share of the cost of the bono social that every customer pays through their retailer: ${h.num(h.P.bono_social_financiacion.eur_cups_ano, 6)} € per supply point per year in ${h.P.year}, under Order TED/634/2026 since 26 June (previously €6.979247 under Order TED/1524/2025), spread by days. On a PVPC bill it is always a separate line; on the free market the retailer may pass it on or build it into its prices.` },
+        { q: 'What is the social-discount funding line on the bill?', a: `It is the share of the cost of the bono social that every customer pays through their retailer: €${h.num(h.P.bono_social_financiacion.eur_cups_ano, 6)} per supply point per year in ${h.P.year}, under Order TED/634/2026 since 26 June (previously €6.979247 under Order TED/1524/2025), spread by days. On a PVPC bill it is always a separate line; on the free market the retailer may pass it on or build it into its prices.` },
       ];
     },
     body: (h) => {
@@ -86,9 +86,9 @@ ${h.table(['Línea', 'Cómo se calcula', 'En el ejemplo'], [
 ${h.table(['Line', 'How it is worked out', 'In the example'], [
   ['Power', 'kW × (toll + charge + margin) per day, peak-standard and off-peak', h.eur(v.f.potencia, 2)],
   ['Energy', 'kWh in each hour × that hour’s PVPC price', h.eur(v.f.energia, 2)],
-  ['Social-discount funding', `${h.num(h.P.bono_social_financiacion.eur_cups_ano, 6)} € a year, by days (Order TED/634/2026)`, h.eur(v.f.financiacionBono, 2)],
+  ['Social-discount funding', `€${h.num(h.P.bono_social_financiacion.eur_cups_ano, 6)} a year, by days (Order TED/634/2026)`, h.eur(v.f.financiacionBono, 2)],
   ['Electricity tax', `${h.num(v.f.imp.iee * 100, 8)}% of the above`, h.eur(v.f.iee, 2)],
-  ['Meter rental', `${h.num(h.P.contador.alquiler_eur_mes, 2)} € a month, by days`, h.eur(v.f.contador, 2)],
+  ['Meter rental', `€${h.num(h.P.contador.alquiler_eur_mes, 2)} a month, by days`, h.eur(v.f.contador, 2)],
   ['VAT', `${h.num(v.f.imp.iva * 100, 0)}% on everything above`, h.eur(v.f.indirecto, 2)],
   ['Total', '', h.eur(v.f.total, 2)],
 ], `270 kWh and 4.6 kW, PVPC from ${h.dia(v.e.desde)} to ${h.dia(v.e.hasta)}.`, ['l', 'l', 'r'])}

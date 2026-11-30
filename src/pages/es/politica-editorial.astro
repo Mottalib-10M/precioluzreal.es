@@ -8,8 +8,8 @@ import { P } from '../../lib/engine/params';
 const lang = 'es';
 ---
 <PageLayout title={`Política editorial – ${SITE_NAMES[lang]}`} description="Cómo comprueba Precio Luz Real los precios y los impuestos: solo fuentes oficiales, una fecha para cada valor, pruebas automáticas y correcciones visibles en todas las páginas." lang={lang} noindex={true} breadcrumbs={[{ label: 'Política editorial' }]} showAuthor={false}>
+  <h1 slot="bandeau" class="text-3xl font-bold md:text-4xl">Política editorial</h1>
   <div class="prose prose-slate max-w-none">
-    <h1>Política editorial</h1>
     <h2>Fuentes</h2><p>Solo fuentes primarias: Red Eléctrica para los precios, el BOE para peajes (CNMC), cargos (Ministerio), impuestos y bono social, y el INE para el IPC que activa las rebajas fiscales. Un blog, un comparador o la página de una comercializadora nunca son fuente. Cada valor está en el fichero de parámetros con su norma y la fecha en que se leyó ({P.retrieved_at}).</p>
     <h2>Lo que no publicamos</h2><p>Un valor que no hemos podido leer en una fuente oficial no se publica: Ceuta y Melilla solo se añadieron cuando leímos el IPSI en las ordenanzas fiscales de las dos ciudades. Un precio de un día que Red Eléctrica no ha publicado nunca se presenta como real: se muestra como precio medio estimado, con aviso. No clasificamos comercializadoras ni cobramos por mencionar a nadie.</p>
     <h2>Comprobaciones</h2><p>El motor se prueba en cada publicación con casos calculados a mano y con todas las horas del año, cuyos peajes y cargos deben coincidir con el BOE. Los parámetros se revisan cada 1 de enero y cada vez que se publica una norma nueva sobre la tarifa o sus impuestos.</p>

@@ -7,7 +7,7 @@ const lang = 'es';
 const code = `<iframe src="${SITE_URL}/embed/precio-luz/" title="Precio de la luz hoy con impuestos" width="100%" height="1500" style="border:0;max-width:1100px" loading="lazy"></iframe>`;
 ---
 <PageLayout title="Insertar la calculadora del precio de la luz – Precio Luz Real" description="Copia el código y pega en tu web el precio PVPC de hoy y de mañana con impuestos. Comunidades de vecinos, blogs y medios locales lo usan gratis, con un enlace visible." lang={lang} noindex={true} jsonLd={[breadcrumbSchema([{ name: 'Inicio', path: route('home', lang) }, { name: 'Widget', path: route('widget', lang) }])]} breadcrumbs={[{ label: 'Widget' }]} showAuthor={false}>
-  <header class="mb-6">
+  <header slot="bandeau" class="mb-0">
     <h1 class="text-3xl font-bold text-navy-900 md:text-4xl">Insertar la calculadora del precio de la luz</h1>
     <p class="mt-3 text-lg text-navy-700">Copia el código y pégalo en tu página. Se actualiza solo cada tarde con el precio de Red Eléctrica.</p>
   </header>

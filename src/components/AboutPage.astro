@@ -16,11 +16,11 @@ const h1 = es ? 'Quiénes somos' : 'About Precio Luz Real';
 const path = route('about', lang);
 ---
 <PageLayout title={title} description={description} lang={lang} jsonLd={[profilePageSchema({ path, lang }), breadcrumbSchema([{ name: es ? 'Inicio' : 'Home', path: route('home', lang) }, { name: h1, path }])]} breadcrumbs={[{ label: h1 }]}>
-  <header class="mb-6"><h1 class="text-3xl font-bold text-navy-900 md:text-4xl">{h1}</h1></header>
+  <header slot="bandeau" class="mb-0"><h1 class="text-3xl font-bold text-navy-900 md:text-4xl">{h1}</h1></header>
   {es ? (
   <div class="prose prose-slate max-w-none">
     <p>Precio Luz Real lo publica Radif Partners, un editor independiente de calculadoras y guías prácticas. El sitio existe para responder una sola pregunta que las páginas más visitadas dejan a medias: ¿cuánto me cuesta de verdad un kilovatio hora hoy, con impuestos, y cuánto me cuesta poner la lavadora a esta hora? Quien busca el precio de la luz encuentra casi siempre el precio sin impuestos, a menudo junto a un teléfono para «estudiar su factura». Aquí no hay teléfono: hay el precio completo y las cuentas hechas.</p>
-    <h2>Lo que hacemos mejor que la primera página de Google</h2>
+    <h2>Lo que hacemos de otra manera</h2>
     <p>Las páginas de los comparadores dan 24 precios sin IVA ni impuesto eléctrico y piden tus datos para llamarte. Las de los periódicos publican un artículo cada día, que a veces se queda con las cifras de otro día. Nosotros descargamos cada tarde el archivo oficial de Red Eléctrica, le aplicamos los impuestos vigentes cada día y reconstruimos el sitio entero: precio de hoy y de mañana, coste de cada aparato según la hora, factura completa con tu consumo, comparación con un precio fijo y bono social. Hoy el sitio guarda {ESTADO.diasHistorico} días de precios oficiales.</p>
     <h2>Financiación e independencia</h2>
     <p>El sitio no vende contratos, no cobra comisiones de ninguna comercializadora y no recoge datos de contacto. Puede mostrar publicidad, como máximo tres espacios por página, nunca encima de la calculadora y nunca de una empresa que pueda influir en las cifras. Ninguna comercializadora puede pagar para aparecer.</p>
@@ -33,7 +33,7 @@ const path = route('about', lang);
   ) : (
   <div class="prose prose-slate max-w-none">
     <p>Precio Luz Real is published by Radif Partners, an independent publisher of calculators and practical guides. The site exists to answer one question that the most visited Spanish pages leave half done: what does a kilowatt hour really cost me today, taxes included, and what does it cost to run the washing machine now? Anyone searching for Spain’s electricity price nearly always finds the pre-tax figure, often next to a phone number offering to “review your bill”. There is no phone number here: just the full price and the sums already done, in Spanish and in English for people who live or work in Spain.</p>
-    <h2>What we do better than the top Google results</h2>
+    <h2>What we do differently</h2>
     <p>Comparison sites show 24 prices without VAT or electricity tax and ask for your details so they can call you. Newspapers publish a new article every day, which sometimes keeps another day’s figures. We download Red Eléctrica’s official file every evening, apply each day’s taxes and rebuild the whole site: today’s and tomorrow’s price, what each appliance costs by the hour, a full bill with your own use, a fixed-price comparison and the social discount. The site currently holds {ESTADO.diasHistorico} days of official prices.</p>
     <h2>Funding and independence</h2>
     <p>The site sells no contracts, takes no commission from any retailer and collects no contact details. It may show advertising, at most three slots per page, never above the calculator and never from a company that could influence the figures. No retailer can pay to be mentioned.</p>

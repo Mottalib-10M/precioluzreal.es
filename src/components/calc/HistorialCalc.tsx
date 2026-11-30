@@ -25,8 +25,8 @@ export default function HistorialCalc({ lang, meses, methodHref }: Props) {
     { label: T(lang, 'Días con datos', 'Days with data'), value: nr(m.dias, lang) },
     { label: T(lang, 'Hora más barata del mes', 'Cheapest hour of the month'), value: kwh(m.min, lang) },
     { label: T(lang, 'Hora más cara del mes', 'Most expensive hour of the month'), value: kwh(m.max, lang) },
-    ...(prev ? [{ label: T(lang, `Frente a ${nombreMes(prev.mes, lang)}`, `Versus ${nombreMes(prev.mes, lang)}`), value: `${val(m) >= val(prev) ? '+' : '−'}${nr(Math.abs(val(m) / val(prev) - 1) * 100, lang, 1)} %` }] : []),
-    ...(prevYear ? [{ label: T(lang, `Frente a ${nombreMes(prevYear.mes, lang)}`, `Versus ${nombreMes(prevYear.mes, lang)}`), value: `${val(m) >= val(prevYear) ? '+' : '−'}${nr(Math.abs(val(m) / val(prevYear) - 1) * 100, lang, 1)} %` }] : []),
+    ...(prev ? [{ label: T(lang, `Frente a ${nombreMes(prev.mes, lang)}`, `Versus ${nombreMes(prev.mes, lang)}`), value: `${val(m) >= val(prev) ? '+' : '−'}${nr(Math.abs(val(m) / val(prev) - 1) * 100, lang, 1)}${lang === 'en' ? '' : '\u00a0'}%` }] : []),
+    ...(prevYear ? [{ label: T(lang, `Frente a ${nombreMes(prevYear.mes, lang)}`, `Versus ${nombreMes(prevYear.mes, lang)}`), value: `${val(m) >= val(prevYear) ? '+' : '−'}${nr(Math.abs(val(m) / val(prevYear) - 1) * 100, lang, 1)}${lang === 'en' ? '' : '\u00a0'}%` }] : []),
     { label: conImp ? T(lang, 'Media sin impuestos', 'Average before taxes') : T(lang, 'Media con impuestos', 'Average with taxes'), value: kwh(conImp ? m.sin : m.ttc, lang), note: true },
   ];
   return (

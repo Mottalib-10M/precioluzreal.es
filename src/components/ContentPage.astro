@@ -47,25 +47,27 @@ const datos = bundle({ cuartos: page.tool === 'cuartos' });
 const libre = media30();
 ---
 <PageLayout title={x.title} description={x.description} lang={lang} jsonLd={jsonLd} faqs={faqs} related={related} sources={sources} breadcrumbs={[{ label: x.nav }]}>
-  <article>
+  {/* Bandeau unique : titre et chapeau dans le conteneur peint du gabarit ; le simulateur qui suit le chevauche (CSS). */}
+  <div slot="bandeau">
     <header class="mb-3">
       <h1 class="text-2xl font-bold text-navy-900 md:text-3xl">{x.h1}</h1>
       <p class="mt-1 text-base text-navy-700 md:text-lg">{x.intro}</p>
     </header>
-    {page.tool ? (
-      <>
-        <Clamp text={resume} lang={lang} id={`clamp-${page.id}`} class="mb-3" />
-        <div data-outil>
-          {page.tool === 'precio' && <PrecioCalc client:load lang={lang} mode={(tp.mode as 'hoy') ?? 'hoy'} datos={datos} methodHref={methodHref} />}
-          {page.tool === 'aparato' && <AparatoCalc client:load lang={lang} aparato={(tp.aparato as 'lavadora') ?? 'generico'} datos={datos} precioLibre={libre} methodHref={methodHref} />}
-          {page.tool === 'factura' && <FacturaCalc client:load lang={lang} mode={(tp.mode as 'factura') ?? 'factura'} datos={datos} precioLibre={libre} methodHref={methodHref} />}
-          {page.tool === 'potencia' && <PotenciaCalc client:load lang={lang} datos={datos} methodHref={methodHref} />}
-          {page.tool === 'bono' && <BonoCalc client:load lang={lang} datos={datos} methodHref={methodHref} />}
-          {page.tool === 'historial' && <HistorialCalc client:load lang={lang} meses={MESES} methodHref={methodHref} />}
-          {page.tool === 'cuartos' && <CuartosCalc client:load lang={lang} datos={datos} methodHref={methodHref} />}
-        </div>
-      </>
-    ) : (
+    {page.tool && <Clamp text={resume} lang={lang} id={`clamp-${page.id}`} class="mb-3" />}
+  </div>
+  <article>
+    {page.tool && (
+      <div data-outil>
+        {page.tool === 'precio' && <PrecioCalc client:load lang={lang} mode={(tp.mode as 'hoy') ?? 'hoy'} datos={datos} methodHref={methodHref} />}
+        {page.tool === 'aparato' && <AparatoCalc client:load lang={lang} aparato={(tp.aparato as 'lavadora') ?? 'generico'} datos={datos} precioLibre={libre} methodHref={methodHref} />}
+        {page.tool === 'factura' && <FacturaCalc client:load lang={lang} mode={(tp.mode as 'factura') ?? 'factura'} datos={datos} precioLibre={libre} methodHref={methodHref} />}
+        {page.tool === 'potencia' && <PotenciaCalc client:load lang={lang} datos={datos} methodHref={methodHref} />}
+        {page.tool === 'bono' && <BonoCalc client:load lang={lang} datos={datos} methodHref={methodHref} />}
+        {page.tool === 'historial' && <HistorialCalc client:load lang={lang} meses={MESES} methodHref={methodHref} />}
+        {page.tool === 'cuartos' && <CuartosCalc client:load lang={lang} datos={datos} methodHref={methodHref} />}
+      </div>
+    )}
+    {!page.tool && (
       <>
         <Clamp text={resume} lang={lang} id={`clamp-${page.id}`} class="mb-3" />
         {page.mini && <MiniSim client:load kind={page.mini} lang={lang} href={miniHref} />}

@@ -7,8 +7,8 @@ import { displayDate } from '../../lib/format';
 const lang = 'es';
 ---
 <PageLayout title={`Aviso legal – ${SITE_NAMES[lang]}`} description="Aviso legal de Precio Luz Real: editor, alojamiento, responsabilidad, propiedad intelectual, origen de los datos de Red Eléctrica y ley aplicable, según el artículo 10 de la LSSI." lang={lang} noindex={true} breadcrumbs={[{ label: 'Aviso legal' }]} showAuthor={false}>
+  <h1 slot="bandeau" class="text-3xl font-bold md:text-4xl">Aviso legal</h1>
   <div class="prose prose-slate max-w-none">
-    <h1>Aviso legal</h1>
     <p>En cumplimiento del artículo 10 de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI), se informa de los datos del titular de este sitio.</p>
     <h2>Editor</h2>
     <LegalIdentity lang={lang} />

@@ -40,11 +40,13 @@ const tarjetas = [
 ];
 ---
 <PageLayout title={x.title} description={x.description} lang={lang} jsonLd={jsonLd} faqs={faqs} sources={sources}>
-  <header class="mb-3">
-    <h1 class="text-3xl font-bold text-navy-900 md:text-4xl">{x.h1}</h1>
-    <p class="mt-2 text-lg text-navy-700">{x.intro}</p>
-  </header>
-  <Clamp text={resume} lang={lang} id="clamp-home" sentences={1} class="mb-4" />
+  <div slot="bandeau">
+    <header class="mb-3">
+      <h1 class="text-3xl font-bold text-navy-900 md:text-4xl">{x.h1}</h1>
+      <p class="mt-2 text-lg text-navy-700">{x.intro}</p>
+    </header>
+    <Clamp text={resume} lang={lang} id="clamp-home" sentences={1} class="mb-4" />
+  </div>
   <div data-outil>
     <PrecioCalc client:load lang={lang} mode="hoy" datos={datos} methodHref={route('method', lang)} />
   </div>

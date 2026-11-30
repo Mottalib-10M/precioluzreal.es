@@ -98,7 +98,7 @@ ${h.table(['Band', 'Monday to Friday', 'Saturday, Sunday, national holiday', 'To
 <h2>The solar midday</h2>
 <p>The old rule that night is cheapest no longer always holds. On very sunny days solar pushes energy prices down from late morning to mid-afternoon, and even though those hours pay standard-period tolls, the total can come in below the small hours. The ${h.a('baratas', 'cheapest hours')} page shows it every day with figures, and the ${h.a('finde', 'weekend')} page compares weekdays and holidays hour by hour.</p>
 <h2>And power</h2>
-<p>Contracted power is paid by the day, not by the hour, but it too has periods: peak-standard (P1) and off-peak (P2). An off-peak kW is very cheap, ${h.num(h.M.POT_P2_PVPC, 3)} € a year before tax against ${h.num(h.M.POT_P1_PVPC, 3)} € for peak-standard, so anyone charging an ${h.a('coche', 'electric car')} overnight gains by raising only the off-peak power. The ${h.a('potencia', 'contracted power')} page works it out.</p>
+<p>Contracted power is paid by the day, not by the hour, but it too has periods: peak-standard (P1) and off-peak (P2). An off-peak kW is very cheap, €${h.num(h.M.POT_P2_PVPC, 3)} a year before tax against €${h.num(h.M.POT_P1_PVPC, 3)} for peak-standard, so anyone charging an ${h.a('coche', 'electric car')} overnight gains by raising only the off-peak power. The ${h.a('potencia', 'contracted power')} page works it out.</p>
 <h2>A note for people new to Spain</h2>
 <p>If you have just moved, your bill may show “P1”, “P2” and “P3” next to the energy lines and “P1” and “P2” next to power. They are these bands. Smart meters, which almost every home now has, record each hour, so there is nothing to set up: the periods apply automatically from the day you sign up.</p>
 `;

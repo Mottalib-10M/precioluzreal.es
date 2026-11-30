@@ -30,7 +30,7 @@ export default function BonoCalc({ lang, datos, methodHref }: Props) {
   const catTxt = c.cat === 'severo' ? T(lang, 'Vulnerable severo', 'Severely vulnerable') : c.cat === 'vulnerable' ? T(lang, 'Vulnerable', 'Vulnerable') : T(lang, 'Sin derecho por renta', 'Not eligible on income');
   const rows = [
     { label: T(lang, 'Categoría estimada', 'Estimated category'), value: catTxt, strong: true },
-    { label: T(lang, 'Descuento en 2026', 'Discount in 2026'), value: `${nr(d * 100, lang, 1)} %` },
+    { label: T(lang, 'Descuento en 2026', 'Discount in 2026'), value: `${nr(d * 100, lang, 1)}${lang === 'en' ? '' : '\u00a0'}%` },
     { label: T(lang, 'Umbral de renta de tu hogar', 'Income threshold for your household'), value: eur(c.umbral, lang, 0) },
     { label: T(lang, 'Umbral para vulnerable severo', 'Threshold for severely vulnerable'), value: eur(c.umbralSevero, lang, 0) },
     { label: T(lang, 'kWh al año con descuento', 'Discounted kWh per year'), value: `${nr(lim, lang)} kWh` },
@@ -44,7 +44,7 @@ export default function BonoCalc({ lang, datos, methodHref }: Props) {
           <NumberField id="bs-ad" label={T(lang, 'Adultos en casa', 'Adults at home')} value={v.ad} onChange={set('ad')} min={1} max={12} lang={lang} />
           <NumberField id="bs-me" label={T(lang, 'Menores de edad', 'Under-18s')} value={v.me} onChange={set('me')} min={0} max={12} lang={lang} />
         </div>
-        <div className="grid grid-cols-2 gap-x-4">
+        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
           <NumberField id="bs-renta" label={T(lang, 'Renta anual del hogar', 'Household yearly income')} value={v.renta} onChange={set('renta')} unit="€" min={0} max={500000} lang={lang} help={T(lang, 'Suma de las bases imponibles del IRPF de todos.', 'Sum of everyone’s taxable income (IRPF).')} />
           <SelectField id="bs-via" label={T(lang, 'Situación', 'Situation')} value={String(v.via)} onChange={(x) => set('via')(Number(x))} options={[{ value: '0', label: T(lang, 'Por renta', 'By income') }, { value: '1', label: T(lang, 'Familia numerosa', 'Large family') }, { value: '2', label: T(lang, 'Pensionistas con pensión mínima', 'Minimum-pension pensioners') }, { value: '3', label: T(lang, 'Ingreso Mínimo Vital', 'Minimum Living Income') }]} />
         </div>

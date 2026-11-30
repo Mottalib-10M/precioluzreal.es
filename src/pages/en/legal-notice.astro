@@ -7,8 +7,8 @@ import { displayDate } from '../../lib/format';
 const lang = 'en';
 ---
 <PageLayout title={`Legal notice – ${SITE_NAMES[lang]}`} description="Legal notice for Precio Luz Real: publisher, host, liability, copyright, the origin of Red Eléctrica data and governing law, under article 10 of Spain’s LSSI e-commerce act." lang={lang} noindex={true} breadcrumbs={[{ label: 'Legal notice' }]} showAuthor={false}>
+  <h1 slot="bandeau" class="text-3xl font-bold md:text-4xl">Legal notice</h1>
   <div class="prose prose-slate max-w-none">
-    <h1>Legal notice</h1>
     <p>As required by article 10 of Spain’s Act 34/2002 on information society services and e-commerce (LSSI), here are the details of this site’s owner.</p>
     <h2>Publisher</h2>
     <LegalIdentity lang={lang} />

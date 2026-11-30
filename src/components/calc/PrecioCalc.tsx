@@ -61,7 +61,7 @@ export default function PrecioCalc({ lang, mode = 'hoy', datos, methodHref }: Pr
           <Toggle id="pc-dia" label={T(lang, 'Día', 'Day')} value={String(v.d)} onChange={(x) => set('d')(Number(x))} options={[{ value: '0', label: T(lang, 'Hoy', 'Today') }, { value: '1', label: T(lang, 'Mañana', 'Tomorrow') }]} />
           <Toggle id="pc-imp" label={T(lang, 'Impuestos', 'Taxes')} value={String(v.imp)} onChange={(x) => set('imp')(Number(x))} options={[{ value: '1', label: T(lang, 'Incluidos', 'Included') }, { value: '0', label: T(lang, 'Excluidos', 'Excluded') }]} />
         </div>
-        <div className="grid grid-cols-2 gap-x-4">
+        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
           <SelectField id="pc-region" label={T(lang, 'Dónde vives', 'Where you live')} value={String(v.r)} onChange={(x) => set('r')(Number(x))} options={opcionesRegion(lang)} help={esCeutaMelilla(region) ? T(lang, 'Precio propio de Ceuta y Melilla (columna CYM de Red Eléctrica): la punta va de 11 a 15 h y de 19 a 23 h.', 'Ceuta and Melilla’s own price (Red Eléctrica CYM column): peak runs 11 am–3 pm and 7–11 pm.') : undefined} />
           <NumberField id="pc-n" label={T(lang, 'Horas que necesitas', 'Hours you need')} value={n} onChange={set('n')} unit="h" min={1} max={8} lang={lang} />
         </div>

@@ -52,6 +52,15 @@ interface PanelProps {
   bar?: { segments: Array<{ label: string; value: number; color: string }>; total: number; aria: string };
   hyp?: string; methodHref?: string; copyText: string; children?: ReactNode; badge?: ReactNode;
 }
+/** Lignes libellé / montant du résultat ; aussi posées sous les champs quand le résultat est bien plus haut qu'eux (FacturaCalc). */
+export function Lineas({ rows, className = 'mt-4' }: { rows: PanelProps['rows']; className?: string }) {
+  return (
+    <table className={`${className} w-full text-sm`}><tbody className="divide-y divide-navy-200">
+      {rows.map((r, i) => <tr key={i} className={r.strong ? 'font-semibold' : ''}><td className={`py-1.5 pr-3 ${r.note ? 'text-navy-600' : 'text-navy-700'}`}>{r.label}</td><td className="tabular-nums py-1.5 text-right text-navy-900">{r.value}</td></tr>)}
+    </tbody></table>
+  );
+}
+
 export function ResultPanel({ lang, head, value, sub, rows, notes = [], bar, hyp, methodHref, copyText, children, badge }: PanelProps) {
   const [copied, setCopied] = useState(false);
   const copy = () => { navigator.clipboard?.writeText(`${copyText} · ${window.location.href}`).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }); };
@@ -63,10 +72,8 @@ export function ResultPanel({ lang, head, value, sub, rows, notes = [], bar, hyp
       <p className="tabular-nums mt-1 text-4xl font-bold text-navy-900">{value}</p>
       {sub && <p className="tabular-nums mt-1 text-navy-700">{sub}</p>}
       {badge}
-      {bar && <div className="mt-4"><StackedBar segments={bar.segments} total={bar.total} ariaPrefix={bar.aria} /></div>}
-      <table className="mt-4 w-full text-sm"><tbody className="divide-y divide-navy-200">
-        {rows.map((r, i) => <tr key={i} className={r.strong ? 'font-semibold' : ''}><td className={`py-1.5 pr-3 ${r.note ? 'text-navy-600' : 'text-navy-700'}`}>{r.label}</td><td className="tabular-nums py-1.5 text-right text-navy-900">{r.value}</td></tr>)}
-      </tbody></table>
+      {bar && <div className="mt-4"><StackedBar segments={bar.segments} total={bar.total} ariaPrefix={bar.aria} lang={lang} /></div>}
+      {rows.length > 0 && <Lineas rows={rows} />}
       {notes.length > 0 && <ul className="mt-3 space-y-1 text-sm text-navy-700">{notes.map((n, i) => <li key={i}>{n}</li>)}</ul>}
       {children}
       {hyp && <details className="mt-3 text-sm text-navy-700"><summary className="cursor-pointer font-medium">{T(lang, 'Hipótesis del cálculo', 'Assumptions')}</summary><p className="mt-2">{hyp} {methodHref && <a href={methodHref} className="underline">{T(lang, 'Método y fuentes', 'Method and sources')}</a>}</p></details>}
@@ -83,11 +90,15 @@ export function ResultPanel({ lang, head, value, sub, rows, notes = [], bar, hyp
 export function Frame({ form, result, after }: { form: ReactNode; result: ReactNode; after?: ReactNode }) {
   return (
     <div className="rechner not-prose rounded-xl border border-navy-200 bg-white p-4 sm:p-6" data-chrome>
+      {/* Graphique et tableau horaire sous les champs, à côté du résultat collant (2026-11-30) : seuls sous la grille,
+          ils laissaient 250 à 320 px vides sous le formulaire, plus court que le résultat. */}
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-start lg:gap-6">
-        <form onSubmit={(e) => e.preventDefault()} className="content-start space-y-5">{form}</form>
+        <div className="min-w-0">
+          <form onSubmit={(e) => e.preventDefault()} className="content-start space-y-5">{form}</form>
+          {after}
+        </div>
         {result}
       </div>
-      {after}
     </div>
   );
 }

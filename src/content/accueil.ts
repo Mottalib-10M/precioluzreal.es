@@ -21,7 +21,7 @@ const datos = (h: Helpers) => {
   const mesAnt = h.R.MESES.find((m) => m.mes === `${Number(mes.mes.slice(0, 4)) - 1}${mes.mes.slice(4)}`);
   return { hoy, man, imp, lav, lavBarata, reg, ejemploSin, ieeEj, ivaEj, pot, mes, mesAnt, ratio: hoy.max.ttc / Math.max(hoy.min.ttc, 1e-6) };
 };
-const pct = (h: Helpers, x: number, d = 2) => `${h.num(x * 100, d)} %`;
+const pct = (h: Helpers, x: number, d = 2) => h.pct(x, d); // format de la langue de la page (« 5.11% » en anglais)
 const nombreMes = (h: Helpers, m: string) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString(h.lang === 'es' ? 'es-ES' : 'en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 export const HOME: Record<'es' | 'en', HomeText> = {

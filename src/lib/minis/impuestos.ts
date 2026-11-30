@@ -18,9 +18,9 @@ export default (l: L): MiniSpec => ({
       head: [T(l, 'Impuestos de esa factura', 'Taxes on that bill'), eur(iee + ind, l)],
       rows: [
         [T(l, `Impuesto eléctrico (${num(imp.iee * 100, l, 2)} %)`, `Electricity tax (${num(imp.iee * 100, l, 2)}%)`), eur(iee, l)],
-        [`${imp.indirecto} (${num(imp.iva * 100, l, 0)} %)`, eur(ind, l)],
+        [`${l === 'en' && imp.indirecto === 'IVA' ? 'VAT' : imp.indirecto} (${num(imp.iva * 100, l, 0)}${l === 'en' ? '' : '\u00a0'}%)`, eur(ind, l)],
         [T(l, 'Total con impuestos', 'Total with taxes'), eur(base + iee + ind, l)],
-        [T(l, 'Los impuestos suben la factura un', 'Taxes raise the bill by'), `${num(((iee + ind) / Math.max(base, 1e-9)) * 100, l, 1)} %`],
+        [T(l, 'Los impuestos suben la factura un', 'Taxes raise the bill by'), `${num(((iee + ind) / Math.max(base, 1e-9)) * 100, l, 1)}${l === 'en' ? '' : '\u00a0'}%`],
       ],
       note: T(l, 'Sin el alquiler del contador, que no paga impuesto eléctrico pero sí IVA (o IGIC o IPSI).', 'Excluding meter rental, which pays VAT (or IGIC or IPSI) but no electricity tax.'),
     };

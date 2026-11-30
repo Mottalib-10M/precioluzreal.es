@@ -66,7 +66,7 @@ ${h.table(['Punto de carga', 'Potencia', `Horas para ${h.num(v.r23.kwh)} kWh`], 
       const v = V(h);
       return [
         { q: 'How much does it cost to charge an electric car at home?', a: `The energy going into the battery times each charging hour’s price. Today, ${h.num(v.r23.kwh)} kWh (${v.C.desde_pct}% to ${v.C.hasta_pct}% of ${h.num(v.C.bateria_kwh)} kWh) costs ${h.eur(v.noche23, 2)} with taxes charging from 10 pm on a 2.3 kW socket. With a wallbox, starting at the best time, ${h.eur(v.m74.coste, 2)}.` },
-        { q: 'Do I need more contracted power for the car?', a: `If you charge at night, raising the off-peak power (P2) is enough; in ${h.P.year} it costs ${h.num(v.valleKw, 3)} € per kW per year before tax, against ${h.num(h.M.POT_P1_PVPC, 2)} € for a peak-standard kW. With a 7.4 kW wallbox and the house running, off-peak power has to cover both loads.` },
+        { q: 'Do I need more contracted power for the car?', a: `If you charge at night, raising the off-peak power (P2) is enough; in ${h.P.year} it costs €${h.num(v.valleKw, 3)} per kW per year before tax, against €${h.num(h.M.POT_P1_PVPC, 2)} for a peak-standard kW. With a 7.4 kW wallbox and the house running, off-peak power has to cover both loads.` },
         { q: 'Is a special EV tariff better?', a: `Some market retailers offer a very low price in certain night hours. Compare it with the PVPC for those same hours, taxes included, and with your consumption for the rest of the day, which tends to cost more on those tariffs. The PVPC versus fixed price comparison does the sums.` },
       ];
     },

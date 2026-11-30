@@ -91,7 +91,7 @@ export default defineGuide({
       const v = V(h);
       const P = h.P;
       return `<h2>A formula, not a price</h2>
-<p>Article 17 of ${h.src('ley24', 'Act 24/2013 on the Electricity Sector')} defines the PVPC as the maximum price reference retailers may charge consumers who opt for it, and ${h.src('rd216', 'Royal Decree 216/2014')} sets out how it is worked out. The bill has two terms. The power term is paid for each contracted kW per day; in ${P.year} it is ${h.num(h.M.POT_P1_PVPC, 6)} € per kW per year at peak-standard and ${h.num(h.M.POT_P2_PVPC, 6)} € off-peak, before tax. The energy term is paid for each kWh used, at the price of the hour you use it.</p>
+<p>Article 17 of ${h.src('ley24', 'Act 24/2013 on the Electricity Sector')} defines the PVPC as the maximum price reference retailers may charge consumers who opt for it, and ${h.src('rd216', 'Royal Decree 216/2014')} sets out how it is worked out. The bill has two terms. The power term is paid for each contracted kW per day; in ${P.year} it is €${h.num(h.M.POT_P1_PVPC, 6)} per kW per year at peak-standard and €${h.num(h.M.POT_P2_PVPC, 6)} off-peak, before tax. The energy term is paid for each kWh used, at the price of the hour you use it.</p>
 <p>That hourly price is the one Red Eléctrica publishes on ${h.src('esiosPvpc', 'e·sios')}: the PVPC 2.0TD active energy billing term. It already includes the tolls and charges of the energy term, so you do not add them separately; what you do add is tax, as the ${h.a('home', 'today’s price table')} does.</p>
 <h2>What each hour’s price is made of</h2>
 <p>The official file breaks the price into several components. The main ones are:</p>
