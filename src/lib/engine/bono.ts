@@ -29,7 +29,14 @@ export function categoria(h: Hogar): { cat: Categoria; umbral: number; umbralSev
   return { cat: 'no', umbral, umbralSevero };
 }
 
-export const descuento = (cat: Categoria) => (cat === 'severo' ? B.descuento_severo : cat === 'vulnerable' ? B.descuento_vulnerable : 0);
+/** Descuento vigente el día `fecha` (AAAA-MM-DD): los del RDL 7/2026 hasta `descuento_hasta`, luego los
+ *  ordinarios del RD 897/2017, art. 6.3 (35 % y 50 %), salvo una prórroga que se anotaría en params. */
+export function descuento(cat: Categoria, fecha: string): number {
+  const ordinario = fecha > B.descuento_hasta;
+  if (cat === 'severo') return ordinario ? B.descuento_ordinario_severo : B.descuento_severo;
+  if (cat === 'vulnerable') return ordinario ? B.descuento_ordinario_vulnerable : B.descuento_vulnerable;
+  return 0;
+}
 
 /** Límite anual de kWh con descuento según el hogar (art. 6.2). */
 export function limiteKwh(personas: number, menores: number, via: Via): number {

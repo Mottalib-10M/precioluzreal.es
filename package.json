@@ -7,6 +7,7 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "prebuild": "node scripts/date-maj.mjs",
     "dev": "astro dev --port 5530",
     "build": "astro build && node scripts/typo-nbsp.mjs && python3 scripts/check-snippets.py dist && python3 scripts/build-llms.py && cp public/llms.txt dist/llms.txt",
     "preview": "astro preview --port 5530",

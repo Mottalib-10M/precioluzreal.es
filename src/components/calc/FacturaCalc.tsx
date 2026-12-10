@@ -7,7 +7,7 @@ import NumberField from '../ui/NumberField';
 import SelectField from '../ui/SelectField';
 import { Frame, Lineas, ResultPanel, T, eur, kwh, nr, useParams, type L } from './kit';
 import { factura, repartoPerfil, POT_P1_PVPC, POT_P2_PVPC } from '../../lib/engine/factura';
-import { limiteKwh } from '../../lib/engine/bono';
+import { descuento, limiteKwh } from '../../lib/engine/bono';
 import { P } from '../../lib/engine/params';
 import { regionDe, serieRegion, type Region } from '../../lib/engine/pvpc';
 import { opcionesRegion } from './regiones';
@@ -34,7 +34,7 @@ export default function FacturaCalc({ lang, mode = 'factura', datos, precioLibre
   const hasta = datos.hoy, desde = addDays(hasta, -29);
   const region = regionDe(v.r);
   const e = energiaPeriodo(datos, desde, hasta, v.kwh, region);
-  const desc = v.b === 2 ? P.bono_social.descuento_severo : v.b === 1 ? P.bono_social.descuento_vulnerable : 0;
+  const desc = descuento(v.b === 2 ? 'severo' : v.b === 1 ? 'vulnerable' : 'no', hasta);
   const lim = limiteKwh(Math.round(v.per), 0, 'renta');
   const f = factura({ dias: e.dias, kwP1: v.kw, kwP2: v.kw, kwh: v.kwh, energia: e.energia, fecha: hasta, region, bono: desc, limiteAnualKwh: lim });
   const libre = factura({ dias: e.dias, kwP1: v.kw, kwP2: v.kw, kwh: v.kwh, energia: v.kwh * (v.lib / 100), potenciaLibreKwDia: v.plib / 100, fecha: hasta, region });
@@ -75,7 +75,7 @@ export default function FacturaCalc({ lang, mode = 'factura', datos, precioLibre
         </div>
         <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
           <SelectField id="fc-r" label={T(lang, 'Dónde vives', 'Where you live')} value={String(v.r)} onChange={(x) => set('r')(Number(x))} options={opcionesRegion(lang, true)} />
-          <SelectField id="fc-b" label={T(lang, 'Bono social', 'Social discount')} value={String(v.b)} onChange={(x) => set('b')(Number(x))} options={[{ value: '0', label: T(lang, 'No', 'No') }, { value: '1', label: T(lang, `Vulnerable (${nr(P.bono_social.descuento_vulnerable * 100, lang, 1)} %)`, `Vulnerable (${nr(P.bono_social.descuento_vulnerable * 100, lang, 1)}%)`) }, { value: '2', label: T(lang, `Vulnerable severo (${nr(P.bono_social.descuento_severo * 100, lang, 1)} %)`, `Severely vulnerable (${nr(P.bono_social.descuento_severo * 100, lang, 1)}%)`) }]} />
+          <SelectField id="fc-b" label={T(lang, 'Bono social', 'Social discount')} value={String(v.b)} onChange={(x) => set('b')(Number(x))} options={[{ value: '0', label: T(lang, 'No', 'No') }, { value: '1', label: T(lang, `Vulnerable (${nr(descuento('vulnerable', hasta) * 100, lang, 1)} %)`, `Vulnerable (${nr(descuento('vulnerable', hasta) * 100, lang, 1)}%)`) }, { value: '2', label: T(lang, `Vulnerable severo (${nr(descuento('severo', hasta) * 100, lang, 1)} %)`, `Severely vulnerable (${nr(descuento('severo', hasta) * 100, lang, 1)}%)`) }]} />
         </div>
         {v.b > 0 && <div className="grid grid-cols-2 gap-x-4"><NumberField id="fc-per" label={T(lang, 'Personas en casa', 'People at home')} value={v.per} onChange={set('per')} min={1} max={12} lang={lang} help={T(lang, `Límite con descuento: ${nr(lim, lang)} kWh al año.`, `Discount limit: ${nr(lim, lang)} kWh a year.`)} /></div>}
         {mode === 'comparar' && (

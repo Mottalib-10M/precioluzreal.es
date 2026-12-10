@@ -12,6 +12,7 @@
  */
 import { P } from './params';
 import { conImpuestos, impuestosDelDia, type Impuestos, type Region } from './pvpc';
+import { descuento } from './bono';
 
 export const POT_P1_PVPC = P.peajes.potencia_eur_kw_ano.P1 + P.cargos.potencia_eur_kw_ano.P1 + P.comercializacion.margen_fijo_eur_kw_ano;
 export const POT_P2_PVPC = P.peajes.potencia_eur_kw_ano.P2 + P.cargos.potencia_eur_kw_ano.P2;
@@ -60,7 +61,7 @@ export function financiacionBonoAnual(fecha: string): number {
 
 export function factura(e: EntradaFactura): Factura {
   const region = e.region ?? 'peninsula';
-  const imp = impuestosDelDia(e.fecha, Math.max(e.kwP1, e.kwP2), region, undefined, e.bono !== undefined && e.bono >= P.bono_social.descuento_severo);
+  const imp = impuestosDelDia(e.fecha, Math.max(e.kwP1, e.kwP2), region, undefined, e.bono !== undefined && e.bono >= descuento('severo', e.fecha));
   const potencia = e.potenciaLibreKwDia !== undefined
     ? e.potenciaLibreKwDia * Math.max(e.kwP1, e.kwP2) * e.dias
     : (e.kwP1 * POT_P1_PVPC + e.kwP2 * POT_P2_PVPC) * e.dias / 365;

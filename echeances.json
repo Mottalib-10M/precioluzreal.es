@@ -1,0 +1,44 @@
+[
+ {
+  "page": "/es/luz-ano-que-viene/",
+  "chiffre": "Peajes 2.0TD 2027 (résolution CNMC définitive ; aujourd'hui proposition RAP/DE/009/26 affichée)",
+  "source": "CNMC, BOE",
+  "relireLe": "2026-12-22"
+ },
+ {
+  "page": "/en/",
+  "chiffre": "2027 tolls and charges (CNMC resolution and Orden TED, BOE)",
+  "source": "CNMC, MITECO, BOE",
+  "relireLe": "2026-12-22"
+ },
+ {
+  "page": "/en/electricity-bill-calculator/",
+  "chiffre": "2027 tolls and charges for the bill calculator (params-2027.json)",
+  "source": "CNMC, MITECO, BOE",
+  "relireLe": "2026-12-22"
+ },
+ {
+  "page": "/es/luz-ano-que-viene/",
+  "chiffre": "Cargos 2.0TD 2027 (Orden TED 2027 ; aujourd'hui proposition MITECO affichée)",
+  "source": "MITECO, BOE",
+  "relireLe": "2026-12-24"
+ },
+ {
+  "page": "/es/bono-social-luz/",
+  "chiffre": "Financement du bono social 2027 (€/CUPS)",
+  "source": "Orden MITECO reparto bono social 2027, BOE",
+  "relireLe": "2026-12-28"
+ },
+ {
+  "page": "/es/bono-social-luz/",
+  "chiffre": "Prórroga éventuelle du bono 42,5 % / 57,5 % en 2027 (sinon 35 % / 50 % appliqués d'office par le moteur)",
+  "source": "BOE, Real Decreto-ley",
+  "relireLe": "2026-12-30"
+ },
+ {
+  "page": "/es/bono-social-luz/",
+  "chiffre": "IPREM 2027",
+  "source": "BOE (PGE ou RDL), SEPE",
+  "relireLe": "2027-01-15"
+ }
+]

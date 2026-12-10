@@ -10,7 +10,14 @@ export const CURRENCY = 'EUR';
 export const YEAR = 2026;
 /** Année de création du site — signal d'ancienneté (RECETTE §8.0). */
 export const SITE_FOUNDED = '2026';
-export const LAST_UPDATED = '2026-10-15';
+/** Dates tirées de git par scripts/date-maj.mjs (prebuild), jamais saisies à la main (MASTERFACTORY IV.8.2). */
+import dateMaj from './date-maj.json';
+import params from './params-2026.json';
+export const LAST_UPDATED: string = dateMaj.date;
+/** Date de mise à jour et de création de chaque page de src/content/ (clé = nom du fichier). */
+export const PAGE_DATES: Record<string, { maj: string; cree: string }> = dateMaj.pages;
+/** Date de relecture des péages, charges et taxes à la source (params-2026.json). */
+export const PARAMS_REVIEWED: string = params.retrieved_at;
 export const AUTHOR_NAME = 'Radif Partners';
 export const AUTHOR_ROLE: Record<string, string> = {"es": "Editor de calculadoras y guías prácticas · Energía doméstica en España", "en": "Publisher of calculators and practical guides · Household energy in Spain"};
 export const AUTHOR_DESC: Record<string, string> = {"es": "Radif Partners publica calculadoras y guías sobre el precio de la electricidad en España, con datos oficiales de Red Eléctrica, la CNMC y el BOE citados en cada página.", "en": "Radif Partners publishes calculators and guides on electricity prices in Spain, with official data from Red Eléctrica, the CNMC and the BOE cited on every page."};

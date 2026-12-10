@@ -307,7 +307,34 @@
       ]
     }
   },
+  "propuesta_2027": {
+    "_nota": "Propuestas en audiencia pública, NO definitivas: no se usan en ningún cálculo, solo se muestran en la guía 2027 como « propuesta, pendiente del BOE ». Leídas el 2026-12-10 en los PDF oficiales. Peajes: propuesta de resolución de la CNMC RAP/DE/009/26 (observaciones hasta el 16/12/2026). Cargos: propuesta de orden del MITECO, segmento tarifario 1 (audiencia del 7 al 15/12/2026). Financiación del bono social: propuesta de orden de reparto 2027, apartado d), comercialización. Al publicarse en el BOE, los valores definitivos irán a params-2027.json y este bloque se retira.",
+    "retrieved_at": "2026-12-10",
+    "peajes": {
+      "potencia_eur_kw_ano": { "P1": 23.054645, "P2": 0.431288 },
+      "energia_eur_kwh": { "P1": 0.030961, "P2": 0.015197, "P3": 0.000071 }
+    },
+    "cargos": {
+      "potencia_eur_kw_ano": { "P1": 4.132608, "P2": 0.265777 },
+      "energia_eur_kwh": { "P1": 0.060668, "P2": 0.012134, "P3": 0.003033 }
+    },
+    "bono_financiacion_comercializacion_eur_cups": 4.497131
+  },
   "sources": {
+    "cnmcPeajes2027Propuesta": {
+      "url": "https://www.cnmc.es/consultas-publicas/energia/propuesta-resolucion-peajes-acceso-2027",
+      "label": {
+        "es": "CNMC, propuesta de resolución de peajes de transporte y distribución para 2027 (RAP/DE/009/26), en audiencia pública",
+        "en": "CNMC, draft resolution on network tolls for 2027 (RAP/DE/009/26), under public consultation"
+      }
+    },
+    "tedCargos2027Propuesta": {
+      "url": "https://www.miteco.gob.es/es/energia/participacion/2026/detalle-participacion-publica-k-879.html",
+      "label": {
+        "es": "MITECO, propuesta de orden de cargos del sistema eléctrico para 2027, en audiencia pública",
+        "en": "Ministry for the Ecological Transition, draft order on electricity system charges for 2027, under public consultation"
+      }
+    },
     "esiosPvpc": {
       "url": "https://www.esios.ree.es/es/pvpc",
       "label": {

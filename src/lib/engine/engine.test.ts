@@ -7,7 +7,7 @@ import {
   impuestosDelDia, conImpuestos, periodo, esDiaValle, diaConImpuestos, resumen, mejorBloque, costeTramo, mejorInicio,
   perfilEstimado, diaOEstimado, factura, financiacionBonoAnual, REGULADO_ENERGIA, POT_P1_PVPC, POT_P2_PVPC,
   sceLavadora, kwhLavadora, specLavavajillas, kwhLavavajillas, secHorno, kwhHorno, recarga,
-  umbralRenta, categoria, limiteKwh, HISTORICO, P,
+  umbralRenta, categoria, limiteKwh, descuento, HISTORICO, P,
 } from './index';
 
 describe('impuestos del día', () => {
@@ -93,7 +93,7 @@ describe('periodos 2.0TD (Circular 3/2020)', () => {
     expect(periodo('2026-10-12', 11)).toBe('P3');
   });
   it('los peajes y cargos que publica Red Eléctrica (TEUPCB) cuadran con el periodo y los valores BOE de 2026 en cada hora', () => {
-    const dias = Object.entries(HISTORICO).filter(([f]) => f >= '2026-01-01');
+    const dias = Object.entries(HISTORICO).filter(([f]) => f >= '2026-01-01' && f <= '2026-12-31');
     expect(dias.length).toBeGreaterThan(200);
     let n = 0;
     for (const [f, d] of dias) for (const x of diaConImpuestos(f, d)) { expect(Math.abs(x.regulado - REGULADO_ENERGIA[x.periodo])).toBeLessThan(0.00002); n++; }
@@ -104,7 +104,7 @@ describe('periodos 2.0TD (Circular 3/2020)', () => {
     expect(periodo('2026-10-17', 12, 'melilla')).toBe('P3');
   });
   it('la columna TEUCYM de Red Eléctrica cuadra en cada hora con el calendario de Ceuta y Melilla y los valores BOE', () => {
-    const dias = Object.entries(HISTORICO).filter(([f, d]) => f >= '2026-01-01' && d.pcm);
+    const dias = Object.entries(HISTORICO).filter(([f, d]) => f >= '2026-01-01' && f <= '2026-12-31' && d.pcm);
     expect(dias.length).toBeGreaterThan(200);
     let n = 0;
     for (const [f, d] of dias) for (const x of diaConImpuestos(f, d, 4.6, 'melilla')) { expect(Math.abs(x.regulado - REGULADO_ENERGIA[x.periodo])).toBeLessThan(0.00002); n++; }
@@ -224,5 +224,9 @@ describe('bono social (RD 897/2017)', () => {
   });
   it('descuentos vigentes 2026 del RDL 7/2026', () => {
     expect([P.bono_social.descuento_vulnerable, P.bono_social.descuento_severo]).toEqual([0.425, 0.575]);
+  });
+  it('el descuento sigue la fecha: 42,5/57,5 % el 31/12/2026, 35/50 % el 5/1/2027 sin prórroga', () => {
+    expect([descuento('vulnerable', '2026-12-31'), descuento('severo', '2026-12-31')]).toEqual([0.425, 0.575]);
+    expect([descuento('vulnerable', '2027-01-05'), descuento('severo', '2027-01-05'), descuento('no', '2027-01-05')]).toEqual([0.35, 0.5, 0]);
   });
 });

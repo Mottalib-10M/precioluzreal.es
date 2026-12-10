@@ -9,6 +9,7 @@ import PrecioCalc from './calc/PrecioCalc';
 import AparatoCalc from './calc/AparatoCalc';
 import Clamp from './Clamp.astro';
 import { HOME } from '../content/accueil';
+import { PAGE_DATES } from '../data/site-config';
 import { route, type Locale } from '../i18n/routes';
 import { navCategories } from '../i18n/nav';
 import { helpers } from '../lib/helpers';
@@ -26,7 +27,8 @@ const resume = x.resume(H);
 const faqs = x.faqs(H);
 const keys: SourceKey[] = ['esiosPvpc', 'cnmcPeajes2026', 'tedCargos2026', 'etuComercializacion', 'ley38Iee', 'ley37Iva', 'rdl25_2026', 'rd216', 'cnmcCircular3_2020', 'igicCanarias', 'reeMercado'];
 const sources = keys.map((k) => ({ name: P.sources[k].label[lang], url: P.sources[k].url }));
-const jsonLd = [websiteSchema(lang), organizationSchema(lang), webPageSchema({ name: x.h1, description: x.description, path, lang }), webApplicationSchema({ name: x.h1, description: x.description, path, lang }), faqSchema(faqs, lang)];
+const d = PAGE_DATES.accueil;
+const jsonLd = [websiteSchema(lang), organizationSchema(lang), webPageSchema({ name: x.h1, description: x.description, path, lang, updated: d?.maj, published: d?.cree }), webApplicationSchema({ name: x.h1, description: x.description, path, lang, updated: d?.maj }), faqSchema(faqs, lang)];
 const es = lang === 'es';
 const groups = navCategories(lang);
 const datos = bundle();
@@ -39,7 +41,7 @@ const tarjetas = [
   { t: es ? 'Media del mes en curso' : 'Month-to-date average', v: k(mes.ttc), d: es ? `${mes.dias} días publicados` : `${mes.dias} days published`, href: route('historial', lang) },
 ];
 ---
-<PageLayout title={x.title} description={x.description} lang={lang} jsonLd={jsonLd} faqs={faqs} sources={sources}>
+<PageLayout title={x.title} description={x.description} lang={lang} updated={d?.maj} jsonLd={jsonLd} faqs={faqs} sources={sources}>
   <div slot="bandeau">
     <header class="mb-3">
       <h1 class="text-3xl font-bold text-navy-900 md:text-4xl">{x.h1}</h1>

@@ -20,17 +20,17 @@ export default function BonoCalc({ lang, datos, methodHref }: Props) {
   const [v, set] = useParams({ ad: 2, me: 1, renta: 15000, via: 0, esp: 0, kwh: 270, kw: 4.6 });
   const via = VIAS[v.via] ?? 'renta';
   const c = categoria({ adultos: Math.max(1, Math.round(v.ad)), menores: Math.round(v.me), renta: v.renta, especial: v.esp === 1, via });
-  const d = descuento(c.cat);
   const personas = Math.max(1, Math.round(v.ad) + Math.round(v.me));
   const lim = limiteKwh(personas, Math.round(v.me), via);
   const hasta = datos.hoy, desde = addDays(hasta, -29);
+  const d = descuento(c.cat, hasta);
   const e = energiaPeriodo(datos, desde, hasta, v.kwh);
   const sin = factura({ dias: e.dias, kwP1: v.kw, kwP2: v.kw, kwh: v.kwh, energia: e.energia, fecha: hasta });
   const con = factura({ dias: e.dias, kwP1: v.kw, kwP2: v.kw, kwh: v.kwh, energia: e.energia, fecha: hasta, bono: d, limiteAnualKwh: lim });
   const catTxt = c.cat === 'severo' ? T(lang, 'Vulnerable severo', 'Severely vulnerable') : c.cat === 'vulnerable' ? T(lang, 'Vulnerable', 'Vulnerable') : T(lang, 'Sin derecho por renta', 'Not eligible on income');
   const rows = [
     { label: T(lang, 'Categoría estimada', 'Estimated category'), value: catTxt, strong: true },
-    { label: T(lang, 'Descuento en 2026', 'Discount in 2026'), value: `${nr(d * 100, lang, 1)}${lang === 'en' ? '' : '\u00a0'}%` },
+    { label: T(lang, `Descuento en ${hasta.slice(0, 4)}`, `Discount in ${hasta.slice(0, 4)}`), value: `${nr(d * 100, lang, 1)}${lang === 'en' ? '' : '\u00a0'}%` },
     { label: T(lang, 'Umbral de renta de tu hogar', 'Income threshold for your household'), value: eur(c.umbral, lang, 0) },
     { label: T(lang, 'Umbral para vulnerable severo', 'Threshold for severely vulnerable'), value: eur(c.umbralSevero, lang, 0) },
     { label: T(lang, 'kWh al año con descuento', 'Discounted kWh per year'), value: `${nr(lim, lang)} kWh` },
