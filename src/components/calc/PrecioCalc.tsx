@@ -30,9 +30,12 @@ export default function PrecioCalc({ lang, mode = 'hoy', datos, methodHref }: Pr
   const fechaTxt = displayDate(dia.fecha, tag);
   const ahora = dia.actual >= 0 ? dia.horas[dia.actual] : null;
   const mediaSel = conImp ? r.media : r.mediaSin;
+  // Día sin dato oficial: ningún texto debe presentar los valores como los de Red Eléctrica.
+  const est = dia.estimado;
+  const canarias = region === 'canarias';
   const head = mode === 'baratas'
-    ? T(lang, `Las ${n} horas seguidas más baratas, ${fechaTxt}`, `Cheapest ${n} hours in a row, ${fechaTxt}`)
-    : T(lang, `Precio medio PVPC, ${fechaTxt}`, `Average PVPC price, ${fechaTxt}`);
+    ? T(lang, `Las ${n} horas seguidas más baratas${est ? ' (estimación)' : ''}, ${fechaTxt}`, `Cheapest ${n} hours in a row${est ? ' (estimate)' : ''}, ${fechaTxt}`)
+    : T(lang, `Precio medio PVPC${est ? ' estimado' : ''}, ${fechaTxt}`, `${est ? 'Estimated average' : 'Average'} PVPC price, ${fechaTxt}`);
   const value = mode === 'baratas' ? `${tramo(dia.horas[bloque.inicio].h).slice(0, 5)}–${tramo(dia.horas[bloque.inicio + n - 1].h).slice(6)}` : kwh(mediaSel, lang);
   const impTxt = imp.indirecto === 'IGIC'
     ? T(lang, `impuesto eléctrico ${formatNumber(imp.iee * 100, 2, lang)} % e IGIC 0 %`, `electricity tax ${formatNumber(imp.iee * 100, 2, lang)}% and 0% IGIC`)
@@ -63,9 +66,9 @@ export default function PrecioCalc({ lang, mode = 'hoy', datos, methodHref }: Pr
         </div>
         <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
           <SelectField id="pc-region" label={T(lang, 'Dónde vives', 'Where you live')} value={String(v.r)} onChange={(x) => set('r')(Number(x))} options={opcionesRegion(lang)} help={esCeutaMelilla(region) ? T(lang, 'Precio propio de Ceuta y Melilla (columna CYM de Red Eléctrica): la punta va de 11 a 15 h y de 19 a 23 h.', 'Ceuta and Melilla’s own price (Red Eléctrica CYM column): peak runs 11 am–3 pm and 7–11 pm.') : undefined} />
-          <NumberField id="pc-n" label={T(lang, 'Horas que necesitas', 'Hours you need')} value={n} onChange={set('n')} unit="h" min={1} max={8} lang={lang} />
+          <NumberField id="pc-n" label={T(lang, 'Horas que necesitas', 'Hours you need')} value={n} onChange={set('n')} unit="h" min={1} max={8} lang={lang} help={T(lang, 'De 1 a 8 horas seguidas', 'From 1 to 8 hours in a row')} />
         </div>
-        <p className="text-sm text-navy-700">{T(lang, `Precio PVPC 2.0TD de Red Eléctrica para ${fechaTxt}, ${conImp ? `con ${impTxt}` : 'sin impuestos'}. Incluye energía, peajes y cargos; la potencia y el contador se pagan aparte (ver la factura).`, `Red Eléctrica PVPC 2.0TD price for ${fechaTxt}, ${conImp ? `with ${impTxt}` : 'before taxes'}. Includes energy, tolls and charges; power and meter are billed separately (see the bill).`)}</p>
+        <p className="text-sm text-navy-700">{T(lang, `${est ? 'Estimación propia del precio PVPC 2.0TD (aún no es el dato de Red Eléctrica)' : 'Precio PVPC 2.0TD de Red Eléctrica'} para ${fechaTxt}, ${conImp ? `con ${impTxt}` : 'sin impuestos'}. Incluye energía, peajes y cargos; la potencia y el contador se pagan aparte (ver la factura).`, `${est ? 'Our own estimate of the PVPC 2.0TD price (not yet the Red Eléctrica figure)' : 'Red Eléctrica PVPC 2.0TD price'} for ${fechaTxt}, ${conImp ? `with ${impTxt}` : 'before taxes'}. Includes energy, tolls and charges; power and meter are billed separately (see the bill).`)}</p>
         {mode === 'baratas' && (
           <div>
             <p className="text-sm font-medium text-navy-800">{T(lang, `Las ${n} horas más baratas (no seguidas)`, `The ${n} cheapest hours (not necessarily in a row)`)}</p>
@@ -80,7 +83,7 @@ export default function PrecioCalc({ lang, mode = 'hoy', datos, methodHref }: Pr
         <Grafico horas={dia.horas} lang={lang} actual={dia.actual} marca={mode === 'baratas' ? { inicio: bloque.inicio, n } : undefined} conImp={conImp} aria={T(lang, `Precio de la luz hora a hora, ${fechaTxt}`, `Hourly electricity price, ${fechaTxt}`)} />
         <div className="mt-4 overflow-x-auto">
           <table className="journal w-full text-sm">
-            <caption className="mb-2 text-left text-sm text-navy-700">{T(lang, `Las ${dia.horas.length} horas del ${fechaTxt} (hora peninsular)`, `All ${dia.horas.length} hours of ${fechaTxt} (mainland time)`)}</caption>
+            <caption className="mb-2 text-left text-sm text-navy-700">{T(lang, `${est ? 'Estimación de las' : 'Las'} ${dia.horas.length} horas del ${fechaTxt} (hora peninsular${canarias ? '; en Canarias, una hora menos' : ''})`, `${est ? 'Estimate for all' : 'All'} ${dia.horas.length} hours of ${fechaTxt} (mainland time${canarias ? '; one hour earlier in the Canary Islands' : ''})`)}</caption>
             <thead><tr><th scope="col" className="px-2 py-2 text-left">{T(lang, 'Hora', 'Hour')}</th><th scope="col" className="px-2 py-2 text-left">{T(lang, 'Periodo', 'Period')}</th><th scope="col" className="px-2 py-2 text-right">{T(lang, 'Sin impuestos', 'Before taxes')}</th><th scope="col" className="px-2 py-2 text-right">{T(lang, 'Con impuestos', 'With taxes')}</th><th scope="col" className="px-2 py-2 text-left">{T(lang, 'Nivel', 'Level')}</th></tr></thead>
             <tbody>{dia.horas.map((x, k) => {
               const t3 = tercio(dia.horas, x);
@@ -96,7 +99,7 @@ export default function PrecioCalc({ lang, mode = 'hoy', datos, methodHref }: Pr
             })}</tbody>
           </table>
         </div>
-        <p className="mt-2 text-xs text-navy-600">{T(lang, `Fuente: Red Eléctrica (e·sios), término de facturación de energía activa del PVPC 2.0TD, en €/kWh. Datos descargados el ${displayDate(datos.generadoFecha, tag)} a las ${datos.generadoHora} (hora de Madrid).`, `Source: Red Eléctrica (e·sios), PVPC 2.0TD active energy billing term, in €/kWh. Data downloaded on ${displayDate(datos.generadoFecha, tag)} at ${datos.generadoHora} (Madrid time).`)}</p>
+        <p className="mt-2 text-xs text-navy-600">{T(lang, `${est ? `Estimación propia, no es el dato oficial de este día: media hora a hora de los ${dia.diasUsados} últimos días del mismo tipo publicados por Red Eléctrica (e·sios)` : 'Fuente: Red Eléctrica (e·sios)'}, término de facturación de energía activa del PVPC 2.0TD, en €/kWh. Datos descargados el ${displayDate(datos.generadoFecha, tag)} a las ${datos.generadoHora} (hora de Madrid).`, `${est ? `Our own estimate, not the official figure for this day: hour-by-hour average of the last ${dia.diasUsados} days of the same type published by Red Eléctrica (e·sios)` : 'Source: Red Eléctrica (e·sios)'}, PVPC 2.0TD active energy billing term, in €/kWh. Data downloaded on ${displayDate(datos.generadoFecha, tag)} at ${datos.generadoHora} (Madrid time).`)}</p>
       </>}
     />
   );
