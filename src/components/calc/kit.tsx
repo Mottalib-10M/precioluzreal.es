@@ -27,12 +27,22 @@ export function useParams<K extends string>(defs: Record<K, number>): [Record<K,
     setV((o) => Object.fromEntries(Object.keys(o).map((k) => [k, num(u, k, (o as Record<string, number>)[k])])) as Record<K, number>);
   }, []);
   useEffect(() => { updateURL(v as Record<string, number>); }, [v]);
-  const set = (k: K) => (x: number) => setV((o) => ({ ...o, [k]: x }));
+  const set = (k: K) => (x: number) => { tocado = true; setV((o) => ({ ...o, [k]: x })); };
   return [v, set];
 }
 
-/** Estado del precio del día: publicado por Red Eléctrica o estimación propia. */
+/** Medición (2026-12-20): un solo « calculo_valido » por página y sesión, después de que el visitante cambie un
+ *  campo (nunca al cargar, con los valores por defecto ni al recargar). Sin ninguna entrada ni importe: solo el
+ *  estado del dato (oficial o estimado), que no lo elige el visitante. */
 export type Estado = 'oficial' | 'estimado';
+let tocado = false;
+function medir(nombre: string, estado?: Estado, unaVez = false) {
+  try {
+    const clave = `medida:${nombre}:${location.pathname}`;
+    if (unaVez) { if (sessionStorage.getItem(clave)) return; sessionStorage.setItem(clave, '1'); }
+    (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', nombre, estado ? { estado } : {});
+  } catch { /* almacenamiento rechazado: sin medida antes que un duplicado */ }
+}
 
 /** Fecha (AAAA-MM-DD) y hora decimal de Madrid; null en el primer render (HTML del build). */
 export function useAhora(): { fecha: string; hora: number } | null {
@@ -70,8 +80,9 @@ export function Lineas({ rows, className = 'mt-4' }: { rows: PanelProps['rows'];
 
 export function ResultPanel({ lang, head, value, sub, rows, notes = [], bar, hyp, methodHref, copyText, children, badge, estado, params }: PanelProps) {
   const [copied, setCopied] = useState(false);
+  useEffect(() => { if (tocado) medir('calculo_valido', estado, true); });
   const sello = estado === 'estimado' ? T(lang, ' (estimación, pendiente de Red Eléctrica)', ' (estimate, pending Red Eléctrica)') : estado === 'oficial' ? T(lang, ' (precio publicado por Red Eléctrica)', ' (price published by Red Eléctrica)') : '';
-  const copy = () => { navigator.clipboard?.writeText(`${copyText}${sello} · ${lienPartage(params)}`).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }); };
+  const copy = () => { medir('copia_resultado', estado); navigator.clipboard?.writeText(`${copyText}${sello} · ${lienPartage(params)}`).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }); };
   const btn = 'rounded-lg border border-navy-300 bg-white px-3 py-2 font-medium text-navy-800 hover:bg-navy-50';
   return (
     <div aria-live="polite" data-resultat className="mt-6 rounded-xl border border-accent-200 bg-accent-50/60 p-4 sm:p-5 lg:sticky lg:top-20 lg:mt-0">
