@@ -36,7 +36,8 @@ export function hoyMadrid(d = new Date()) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 }
 const addDays = (iso, n) => { const d = new Date(`${iso}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-const num = (s) => Number(String(s).replace(/\./g, '').replace(',', '.'));
+// Un campo vacío o ausente es NaN, nunca 0: Number('') vale 0 y un dato que falta pasaría por un precio nulo.
+const num = (s) => (s == null || String(s).trim() === '' ? NaN : Number(String(s).replace(/\./g, '').replace(',', '.')));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function getJSON(url, headers = {}) {
