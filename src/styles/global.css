@@ -40,6 +40,9 @@ h1, h2, h3, h4 { hyphens: auto; overflow-wrap: break-word; }
   .tableau-defile.fin { box-shadow: none; }
   /* indice visible posé par le script de fin de BaseLayout (texte dans la langue de la page) */
   [data-indice-defilement]::before { content: attr(data-indice-defilement); display: block; position: sticky; inset-inline-start: 0; width: max-content; margin-bottom: .15rem; font-size: .8rem; line-height: 1.25; color: #475569; }
+  /* L'indice (1,15rem : une ligne de .8rem × 1.25 + .15rem) s'ajoutait à la marge du tableau : 49 px de blanc avant
+     le tableau sur téléphone (check-layout, seuil 48). La marge rend ce que l'indice prend (2026-12-20). */
+  .prose .overflow-x-auto[data-indice-defilement] { margin-top: calc(1.75em - 1.15rem); }
 }
 
 /* Aide d'un champ (RECETTE §10.3) : dans une rangée à deux champs, si le voisin de droite n'a pas
