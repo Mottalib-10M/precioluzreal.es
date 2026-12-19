@@ -14,9 +14,9 @@ export function tercio(horas: Hora[], x: Hora): keyof typeof COLORES {
   return pos < horas.length / 3 ? 'barata' : pos < (2 * horas.length) / 3 ? 'media' : 'cara';
 }
 
-interface Props { horas: Hora[]; lang: L; actual?: number; marca?: { inicio: number; n: number }; conImp?: boolean; aria: string }
+interface Props { horas: Hora[]; lang: L; actual?: number; marca?: { inicio: number; n: number }; conImp?: boolean; aria: string; estimado?: boolean }
 
-export default function Grafico({ horas, lang, actual = -1, marca, conImp = true, aria }: Props) {
+export default function Grafico({ horas, lang, actual = -1, marca, conImp = true, aria, estimado }: Props) {
   if (!horas.length) return null;
   const val = (x: Hora) => (conImp ? x.ttc : x.sin);
   const W = 720, H = 220, izq = 44, abajo = 24, arriba = 10;
@@ -25,9 +25,11 @@ export default function Grafico({ horas, lang, actual = -1, marca, conImp = true
   const y = (v: number) => arriba + (1 - v / max) * (H - abajo - arriba);
   const pasos = [0, max / 2, max].map((v) => Math.round(v * 1000) / 1000);
   const et = { barata: lang === 'es' ? 'Hora barata (tercio más bajo del día)' : 'Cheap hour (lowest third of the day)', media: lang === 'es' ? 'Hora media' : 'Mid-priced hour', cara: lang === 'es' ? 'Hora cara (tercio más alto)' : 'Expensive hour (top third)' };
+  const pend = lang === 'es' ? 'Estimación, pendiente de Red Eléctrica' : 'Estimate, pending Red Eléctrica';
   return (
     <figure className="mt-4" data-chrome>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria} className="h-auto w-full">
+      {estimado && <p className="mb-1 text-sm font-semibold text-amber-900">{pend}</p>}
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={estimado ? `${pend}. ${aria}` : aria} className="h-auto w-full">
         {pasos.map((v, k) => (
           <g key={k}>
             <line x1={izq} x2={W} y1={y(v)} y2={y(v)} stroke="#e2e8f0" strokeWidth="1" />

@@ -9,7 +9,7 @@ import Toggle from '../ui/Toggle';
 import Grafico from './Grafico';
 import { Frame, ResultPanel, T, eur, kwh, nr, useParams, type L } from './kit';
 import { useDia } from './useDia';
-import { costeTramo, reloj, impuestosDelDia } from '../../lib/engine/pvpc';
+import { costeTramo, reloj, impuestosDelDia, porReloj, horasEstimadas, buscarInicio } from '../../lib/engine/pvpc';
 import { libreConImpuestos } from '../../lib/engine/factura';
 import { kwhLavadora, kwhLavavajillas, kwhHorno, recarga, CLASES_LAVADORA, CLASES_LAVAVAJILLAS, CLASES_HORNO } from '../../lib/engine/aparatos';
 import { P } from '../../lib/engine/params';
@@ -30,10 +30,14 @@ export default function AparatoCalc({ lang, aparato, datos, precioLibre, methodH
     coche: { tam: A.coche.bateria_kwh, cls: A.coche.potencias_tipicas_kw.indexOf(A.coche.potencia_kw), dur: 0, usos: 2 },
     generico: { tam: 2000, cls: 0, dur: 1, usos: 7 },
   }[aparato];
-  const [v, set] = useParams({ d: 0, ini: 20, tam: defs.tam, cls: defs.cls, dur: defs.dur, desde: A.coche.desde_pct, hasta: A.coche.hasta_pct, usos: defs.usos, libre: Math.round(precioLibre * 10000) / 100 });
+  const [v, set] = useParams({ d: 0, ini: 20, tam: defs.tam, cls: defs.cls, dur: defs.dur, desde: A.coche.desde_pct, hasta: A.coche.hasta_pct, usos: defs.usos, libre: Math.round(precioLibre * 10000) / 100, pub: 0 });
   const hoyD = useDia(datos, v.d === 1 ? 1 : 0, 4.6, 'peninsula');
   const sigD = useDia(datos, v.d === 1 ? 2 : 1, 4.6, 'peninsula');
-  const precios = [...hoyD.horas.map((x) => x.ttc), ...sigD.horas.map((x) => x.ttc)];
+  // Por hora de reloj (24 + 24 valores), también los días de 23 y 25 horas del cambio de hora.
+  const precios = [...porReloj(hoyD.horas), ...porReloj(sigD.horas)];
+  // Horas con precio publicado por Red Eléctrica al principio de la serie; después, estimación propia.
+  const publicadas = hoyD.estimado ? 0 : sigD.estimado ? 24 : 48;
+  const soloPub = v.pub === 1;
 
   let consumo = 0, duracion = v.dur, detalle = '';
   if (aparato === 'lavadora') { const c = CLASES_LAVADORA[v.cls] ?? 'C'; consumo = kwhLavadora(v.tam, c); detalle = T(lang, `programa eco 40-60, ${nr(v.tam, lang)} kg, clase ${c}`, `eco 40-60 programme, ${nr(v.tam, lang)} kg, class ${c}`); }
@@ -46,13 +50,14 @@ export default function AparatoCalc({ lang, aparato, datos, precioLibre, methodH
   const coste = costeTramo(precios, ini, duracion, consumo);
   const ventana = Math.max(0.25, 24 - 1e-9);
   // Solo inicios dentro del día elegido (de 0:00 a 23:45) y, si el día es hoy, a partir de la hora actual.
-  const buscar = (desde: number) => { let b = { inicio: 0, coste: Infinity }, w = { inicio: 0, coste: -Infinity }; for (let s = desde; s <= ventana; s += 0.25) { const c = costeTramo(precios, s, duracion, consumo); if (c < b.coste) b = { inicio: s, coste: c }; if (c > w.coste) w = { inicio: s, coste: c }; } return { b, w }; };
-  const delDia = buscar(0);
+  const delDia = buscarInicio(precios, duracion, consumo, 0, ventana)!;
   const desdeAhora = hoyD.ahora && hoyD.ahora.fecha === hoyD.fecha ? Math.min(23.75, Math.ceil(hoyD.ahora.hora * 4) / 4) : 0;
-  const best = desdeAhora > 0 ? buscar(desdeAhora) : delDia;
+  // « Solo precios publicados »: el tramo recomendado debe caber entero en las horas publicadas; si no cabe ninguno, se dice.
+  const best = buscarInicio(precios, duracion, consumo, desdeAhora, ventana, soloPub ? publicadas : Infinity);
   // El aviso de precio estimado solo si alguna hora usada en el resultado lo es (mañana solo cuenta si el tramo pasa de medianoche).
-  const pasaMedianoche = [ini, best.b.inicio, best.w.inicio].some((s) => s + duracion > 24 + 1e-9);
-  const usaEstimado = hoyD.estimado || (sigD.estimado && pasaMedianoche);
+  const est = (s: number) => horasEstimadas(s, duracion, publicadas);
+  const usaEstimado = [ini, ...(best ? [best.b.inicio, best.w.inicio] : [])].some((s) => est(s) > 0);
+  const nEst = (s: number) => (est(s) > 0 ? T(lang, ` (${est(s)} h con precio estimado)`, ` (${est(s)} h at an estimated price)`) : '');
   const imp = impuestosDelDia(hoyD.fecha, 4.6);
   const libre = consumo * libreConImpuestos(v.libre / 100, imp);
   const anual = (c: number) => c * v.usos * 52;
@@ -64,8 +69,10 @@ export default function AparatoCalc({ lang, aparato, datos, precioLibre, methodH
   const rows = [
     { label: T(lang, `Consumo (${detalle})`, `Energy (${detalle})`), value: `${nr(consumo, lang, 2)} kWh` },
     { label: T(lang, `Duración`, `Duration`), value: `${nr(duracion, lang, 2)} h` },
-    { label: desdeAhora > 0 ? T(lang, `Mejor hora para empezar desde ahora: ${reloj(best.b.inicio)}`, `Best start time from now: ${reloj(best.b.inicio)}`) : T(lang, `Mejor hora para empezar: ${reloj(best.b.inicio)}`, `Best start time: ${reloj(best.b.inicio)}`), value: eur(best.b.coste, lang), strong: true },
-    { label: T(lang, `Peor hora: ${reloj(best.w.inicio)}`, `Worst start time: ${reloj(best.w.inicio)}`), value: eur(best.w.coste, lang) },
+    ...(best ? [
+      { label: (desdeAhora > 0 ? T(lang, `Mejor hora para empezar desde ahora: ${reloj(best.b.inicio)}`, `Best start time from now: ${reloj(best.b.inicio)}`) : T(lang, `Mejor hora para empezar: ${reloj(best.b.inicio)}`, `Best start time: ${reloj(best.b.inicio)}`)) + nEst(best.b.inicio), value: eur(best.b.coste, lang), strong: true },
+      { label: T(lang, `Peor hora: ${reloj(best.w.inicio)}`, `Worst start time: ${reloj(best.w.inicio)}`) + nEst(best.w.inicio), value: eur(best.w.coste, lang) },
+    ] : [{ label: T(lang, 'Ningún tramo completo con precios ya publicados: Red Eléctrica publica los de mañana hacia las 20:15', 'No full slot at prices already published: Red Eléctrica publishes tomorrow’s around 8:15 pm'), value: '—', strong: true }]),
     { label: T(lang, `Con un precio fijo de ${kwh(v.libre / 100, lang)} sin impuestos`, `With a fixed price of ${kwh(v.libre / 100, lang)} before taxes`), value: eur(libre, lang) },
     { label: T(lang, `Al año, ${nr(v.usos, lang)} veces por semana a la hora elegida`, `Per year, ${nr(v.usos, lang)} times a week at your chosen time`), value: eur(anual(coste), lang) },
     { label: T(lang, 'Al año, siempre a la mejor hora', 'Per year, always at the best time'), value: eur(anual(delDia.b.coste), lang), note: true },
@@ -109,11 +116,12 @@ export default function AparatoCalc({ lang, aparato, datos, precioLibre, methodH
             <NumberField id={`ap-${aparato}-libre`} label={T(lang, 'Tu precio fijo (libre)', 'Your fixed price')} value={v.libre} onChange={set('libre')} unit="c€/kWh" min={0} max={200} decimals={2} lang={lang} help={T(lang, 'En céntimos, sin impuestos: 0,1299 €/kWh son 12,99. Por defecto, la media PVPC de 30 días.', 'In cents, before tax: 0.1299 €/kWh is 12.99. Default: the 30-day PVPC average.')} />
             {(aparato === 'coche' || aparato === 'generico') && <NumberField id={`ap-${aparato}-usos`} label={T(lang, 'Usos por semana', 'Uses per week')} value={v.usos} onChange={set('usos')} min={0} max={50} lang={lang} />}
           </div>
+          <Toggle id={`ap-${aparato}-pub`} label={T(lang, 'Precios para buscar la mejor hora', 'Prices used to find the best time')} value={String(v.pub === 1 ? 1 : 0)} onChange={(x) => set('pub')(Number(x))} options={[{ value: '0', label: T(lang, 'Todos', 'All') }, { value: '1', label: T(lang, 'Publicados', 'Published') }]} />
         </>}
         result={<ResultPanel lang={lang} head={head} value={eur(coste, lang)} sub={T(lang, `con impuestos · ${kwh(consumo > 0 ? coste / consumo : 0, lang)} de media`, `with taxes · ${kwh(consumo > 0 ? coste / consumo : 0, lang)} on average`)} rows={rows} methodHref={methodHref} badge={aviso}
           hyp={T(lang, 'Consumo repartido por igual durante el programa, precio PVPC de cada hora con impuesto eléctrico e IVA. Si el programa pasa de medianoche, se usa el precio del día siguiente. No incluye potencia ni contador, que se pagan igual uses o no el aparato.', 'Energy spread evenly over the programme, PVPC price of each hour with electricity tax and VAT. If the programme runs past midnight, the next day’s price is used. Power and meter are not included: you pay them whether or not you use the appliance.')}
-          copyText={`${head}: ${eur(coste, lang)}`} />}
-        after={<Grafico horas={hoyD.horas} lang={lang} actual={hoyD.actual} marca={{ inicio: Math.floor(best.b.inicio), n: Math.min(24 - Math.floor(best.b.inicio), Math.ceil(duracion)) }} aria={T(lang, 'Precio por horas y mejor franja para el aparato', 'Hourly price and best slot for the appliance')} />}
+          copyText={`${head}: ${eur(coste, lang)}`} estado={est(ini) > 0 ? 'estimado' : 'oficial'} params={v} />}
+        after={<Grafico horas={hoyD.horas} lang={lang} actual={hoyD.actual} marca={best ? { inicio: Math.floor(best.b.inicio), n: Math.min(24 - Math.floor(best.b.inicio), Math.ceil(duracion)) } : undefined} estimado={hoyD.estimado} aria={T(lang, 'Precio por horas y mejor franja para el aparato', 'Hourly price and best slot for the appliance')} />}
       />
     </div>
   );

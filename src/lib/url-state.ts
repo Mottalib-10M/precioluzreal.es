@@ -26,7 +26,8 @@ export function str(sp: URLSearchParams, key: string, def: string): string { ret
 let etat = '';
 export function updateURL(params: Record<string, string | number | boolean | undefined>): void { etat = encodeState(params); }
 /** Lien partageable avec les valeurs saisies, construit seulement quand le visiteur le copie. */
-export function lienPartage(): string {
+export function lienPartage(propios?: Record<string, string | number | boolean | undefined>): string {
   const { origin, pathname, search } = window.location;
-  return `${origin}${pathname}${etat ? '?' + etat : search}`;
+  const e = propios ? encodeState(propios) : etat;
+  return `${origin}${pathname}${e ? '?' + e : search}`;
 }

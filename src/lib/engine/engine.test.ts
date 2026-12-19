@@ -4,7 +4,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import {
-  impuestosDelDia, conImpuestos, periodo, esDiaValle, diaConImpuestos, resumen, mejorBloque, costeTramo, mejorInicio,
+  impuestosDelDia, conImpuestos, periodo, esDiaValle, diaConImpuestos, resumen, mejorBloque, costeTramo, mejorInicio, porReloj, horasEstimadas, buscarInicio, tramo,
   perfilEstimado, diaOEstimado, factura, financiacionBonoAnual, REGULADO_ENERGIA, POT_P1_PVPC, POT_P2_PVPC,
   sceLavadora, kwhLavadora, specLavavajillas, kwhLavavajillas, secHorno, kwhHorno, recarga,
   umbralRenta, categoria, limiteKwh, descuento, HISTORICO, P,
@@ -144,6 +144,67 @@ describe('series del día', () => {
     expect(e.p[5]).toBeCloseTo(250, 10); // el domingo 11 no cuenta para un jueves
     expect(diaOEstimado('2026-10-15', h).estimado).toBe(true);
     expect(diaOEstimado('2026-10-14', h).estimado).toBe(false);
+  });
+});
+
+describe('recorrido del testeador (19/12/2026): tramos reales, días de 23 y 25 horas, precios publicados', () => {
+  it('2 kW durante 90 minutos desde las 0:30 = suma de los intervalos reales (1 kWh a 0,10 + 2 kWh a 0,20 → 0,50 €)', () => {
+    expect(costeTramo([0.1, 0.2, 0.3], 0.5, 1.5, 2 * 1.5)).toBeCloseTo(0.5 * 2 * 0.1 + 1 * 2 * 0.2, 10);
+  });
+  it('2 kW durante 2 horas: 4 kWh repartidos al precio de cada hora', () => {
+    expect(costeTramo([0.1, 0.3], 0, 2, 4)).toBeCloseTo(2 * 0.1 + 2 * 0.3, 10);
+  });
+  it('día de 25 horas: la hora 2 aparece dos veces en la tabla y la serie por hora de reloj tiene 24 valores', () => {
+    const h = [0, 1, 2, 2, ...Array.from({ length: 21 }, (_, i) => i + 3)];
+    const horas = diaConImpuestos('2026-10-25', { p: h.map((_, i) => 100 + i), t: h.map(() => 0), h });
+    expect(horas).toHaveLength(25);
+    expect(horas.filter((x) => x.h === 2)).toHaveLength(2);
+    const r = porReloj(horas);
+    expect(r).toHaveLength(24);
+    expect(r[2]).toBe(horas[2].ttc); // primera hora 2
+    expect(r[3]).toBe(horas[4].ttc); // la hora 3 es la quinta fila
+    expect(r[23]).toBe(horas[24].ttc);
+  });
+  it('día de 23 horas: no hay hora 2; la serie por hora de reloj no desplaza las demás', () => {
+    const h = [0, 1, ...Array.from({ length: 21 }, (_, i) => i + 3)];
+    const horas = diaConImpuestos('2027-03-28', { p: h.map((_, i) => 100 + i), t: h.map(() => 0), h });
+    expect(horas).toHaveLength(23);
+    const r = porReloj(horas);
+    expect(r).toHaveLength(24);
+    expect(r[3]).toBe(horas[2].ttc);
+    expect(r[2]).toBe(horas[2].ttc); // hora inexistente: precio de la siguiente, nunca 0
+    expect(r[23]).toBe(horas[22].ttc);
+    expect(r.every((x) => x > 0)).toBe(true);
+  });
+  it('un día de 23 o 25 horas no entra en el precio medio estimado; un día sin dato es una estimación, nunca un precio 0', () => {
+    const d24 = { p: Array(24).fill(100), t: Array(24).fill(1) };
+    const hist = { '2026-10-19': d24, '2026-10-20': d24, '2026-10-21': d24, '2026-10-22': d24, '2026-10-23': { p: Array(25).fill(900), t: Array(25).fill(1) } };
+    const e = diaOEstimado('2026-10-26', hist);
+    expect(e.estimado).toBe(true);
+    expect(e.dia.p).toHaveLength(24);
+    expect(e.dia.p.every((x) => x === 100)).toBe(true);
+  });
+  it('etiqueta de la última hora: 23:00–24:00', () => { expect(tramo(23)).toBe('23:00–24:00'); });
+  it('a las 22 h con dos horas publicadas y tres pedidas: ningún tramo completo con precios publicados', () => {
+    const precios = [...Array(24).fill(0.2), ...Array(24).fill(0.1)]; // mañana (estimado) más barato
+    expect(buscarInicio(precios, 3, 3, 22, 23.75, 24)).toBeNull();
+    const todos = buscarInicio(precios, 3, 3, 22, 23.75)!;
+    expect(todos.b.inicio).toBe(23.75); // el mejor tramo pisa mañana…
+    expect(horasEstimadas(todos.b.inicio, 3, 24)).toBe(3); // …y 3 de sus horas de reloj (0, 1 y 2) son estimadas
+    expect(horasEstimadas(22, 3, 24)).toBe(1); // 22-23 y 23-24 publicadas, 0-1 estimada
+    expect(horasEstimadas(22, 2, 24)).toBe(0);
+    expect(horasEstimadas(5, 2, 0)).toBe(2); // hoy sin publicar: todo estimado
+  });
+  it('cuando se publica mañana, el mismo cálculo encuentra el tramo (nada se conserva del resultado anterior)', () => {
+    const precios = [...Array(24).fill(0.2), ...Array(24).fill(0.1)];
+    const r = buscarInicio(precios, 3, 3, 22, 23.75, 48)!;
+    expect(r.b.inicio).toBe(23.75);
+    expect(horasEstimadas(r.b.inicio, 3, 48)).toBe(0);
+  });
+  it('dos horas publicadas y dos pedidas a las 22 h: el único tramo publicado es el de las 22:00', () => {
+    const r = buscarInicio([...Array(24).fill(0.2), ...Array(24).fill(0.1)], 2, 4, 22, 23.75, 24)!;
+    expect(r.b.inicio).toBe(22);
+    expect(r.b.coste).toBeCloseTo(0.8, 10);
   });
 });
 

@@ -33,6 +33,11 @@ export default function PrecioCalc({ lang, mode = 'hoy', datos, methodHref }: Pr
   // Día sin dato oficial: ningún texto debe presentar los valores como los de Red Eléctrica.
   const est = dia.estimado;
   const canarias = region === 'canarias';
+  // Lo que aún se puede aprovechar hoy: mejor bloque entre las horas que quedan (la hora en curso incluida).
+  const quedan = dia.actual > 0 ? dia.horas.slice(dia.actual) : [];
+  const resto = quedan.length >= n ? mejorBloque(quedan, n) : null;
+  const sinDe = (h: typeof dia.horas) => h.reduce((s, x) => s + x.sin, 0) / h.length;
+  const pasada = (i: number) => (dia.actual > i ? T(lang, ', ya pasada', ', already past') : '');
   const head = mode === 'baratas'
     ? T(lang, `Las ${n} horas seguidas más baratas${est ? ' (estimación)' : ''}, ${fechaTxt}`, `Cheapest ${n} hours in a row${est ? ' (estimate)' : ''}, ${fechaTxt}`)
     : T(lang, `Precio medio PVPC${est ? ' estimado' : ''}, ${fechaTxt}`, `${est ? 'Estimated average' : 'Average'} PVPC price, ${fechaTxt}`);
@@ -45,9 +50,10 @@ export default function PrecioCalc({ lang, mode = 'hoy', datos, methodHref }: Pr
   const rows = [
     ...(mode === 'baratas' ? [{ label: T(lang, `Media de esas ${n} horas`, `Average of those ${n} hours`), value: kwh(conImp ? bloque.media : dia.horas.slice(bloque.inicio, bloque.inicio + n).reduce((s, x) => s + x.sin, 0) / n, lang), strong: true }] : []),
     ...(ahora ? [{ label: T(lang, `Ahora (${tramo(ahora.h)})`, `Now (${tramo(ahora.h)})`), value: kwh(val(ahora), lang), strong: mode !== 'baratas' }] : []),
-    { label: T(lang, `Hora más barata (${tramo(r.min.h)})`, `Cheapest hour (${tramo(r.min.h)})`), value: kwh(val(r.min), lang) },
+    { label: T(lang, `Hora más barata (${tramo(r.min.h)}${pasada(r.min.i)})`, `Cheapest hour (${tramo(r.min.h)}${pasada(r.min.i)})`), value: kwh(val(r.min), lang) },
     { label: T(lang, `Hora más cara (${tramo(r.max.h)})`, `Most expensive hour (${tramo(r.max.h)})`), value: kwh(val(r.max), lang) },
-    ...(mode !== 'baratas' ? [{ label: T(lang, `Mejor bloque de ${n} horas`, `Best ${n}-hour block`), value: `${tramo(dia.horas[bloque.inicio].h).slice(0, 5)} · ${kwh(conImp ? bloque.media : dia.horas.slice(bloque.inicio, bloque.inicio + n).reduce((s, x) => s + x.sin, 0) / n, lang)}` }] : []),
+    ...(mode !== 'baratas' ? [{ label: T(lang, `Mejor bloque de ${n} horas${est ? ' (estimación)' : ''}${pasada(bloque.inicio)}`, `Best ${n}-hour block${est ? ' (estimate)' : ''}${pasada(bloque.inicio)}`), value: `${tramo(dia.horas[bloque.inicio].h).slice(0, 5)} · ${kwh(conImp ? bloque.media : dia.horas.slice(bloque.inicio, bloque.inicio + n).reduce((s, x) => s + x.sin, 0) / n, lang)}` }] : []),
+    ...(resto && quedan[resto.inicio].i !== bloque.inicio ? [{ label: T(lang, `Mejor bloque de ${n} horas que queda hoy`, `Best ${n}-hour block left today`), value: `${tramo(quedan[resto.inicio].h).slice(0, 5)} · ${kwh(conImp ? resto.media : sinDe(quedan.slice(resto.inicio, resto.inicio + n)), lang)}` }] : []),
     { label: conImp ? T(lang, 'Media sin impuestos', 'Average before taxes') : T(lang, 'Media con impuestos', 'Average with taxes'), value: kwh(conImp ? r.mediaSin : r.media, lang), note: true },
   ];
   const aviso = dia.estimado ? (
@@ -78,18 +84,18 @@ export default function PrecioCalc({ lang, mode = 'hoy', datos, methodHref }: Pr
       </>}
       result={<ResultPanel lang={lang} head={head} value={value} rows={rows} methodHref={methodHref} badge={aviso}
         hyp={T(lang, 'Término de energía del PVPC (columna PCB del archivo de Red Eléctrica, o CYM en Ceuta y Melilla) multiplicado por (1 + impuesto eléctrico) y por (1 + IVA, IGIC o IPSI) vigentes ese día. Hora de Madrid.', 'PVPC energy term (PCB column of the Red Eléctrica file, or CYM in Ceuta and Melilla) multiplied by (1 + electricity tax) and by (1 + VAT, IGIC or IPSI) in force that day. Madrid time.')}
-        copyText={`${head}: ${value}`} />}
+        copyText={`${head}: ${value}`} estado={est ? 'estimado' : 'oficial'} params={v} />}
       after={<>
-        <Grafico horas={dia.horas} lang={lang} actual={dia.actual} marca={mode === 'baratas' ? { inicio: bloque.inicio, n } : undefined} conImp={conImp} aria={T(lang, `Precio de la luz hora a hora, ${fechaTxt}`, `Hourly electricity price, ${fechaTxt}`)} />
+        <Grafico horas={dia.horas} lang={lang} actual={dia.actual} marca={mode === 'baratas' ? { inicio: bloque.inicio, n } : undefined} conImp={conImp} estimado={est} aria={T(lang, `Precio de la luz hora a hora, ${fechaTxt}`, `Hourly electricity price, ${fechaTxt}`)} />
         <div className="mt-4 overflow-x-auto">
           <table className="journal w-full text-sm">
-            <caption className="mb-2 text-left text-sm text-navy-700">{T(lang, `${est ? 'Estimación de las' : 'Las'} ${dia.horas.length} horas del ${fechaTxt} (hora peninsular${canarias ? '; en Canarias, una hora menos' : ''})`, `${est ? 'Estimate for all' : 'All'} ${dia.horas.length} hours of ${fechaTxt} (mainland time${canarias ? '; one hour earlier in the Canary Islands' : ''})`)}</caption>
+            <caption className="mb-2 text-left text-sm text-navy-700">{T(lang, `${est ? 'Estimación de las' : 'Las'} ${dia.horas.length} horas del ${fechaTxt}${canarias ? '' : ' (hora peninsular)'}`, `${est ? 'Estimate for all' : 'All'} ${dia.horas.length} hours of ${fechaTxt}${canarias ? '' : ' (mainland time)'}`)}</caption>
             <thead><tr><th scope="col" className="px-2 py-2 text-left">{T(lang, 'Hora', 'Hour')}</th><th scope="col" className="px-2 py-2 text-left">{T(lang, 'Periodo', 'Period')}</th><th scope="col" className="px-2 py-2 text-right">{T(lang, 'Sin impuestos', 'Before taxes')}</th><th scope="col" className="px-2 py-2 text-right">{T(lang, 'Con impuestos', 'With taxes')}</th><th scope="col" className="px-2 py-2 text-left">{T(lang, 'Nivel', 'Level')}</th></tr></thead>
             <tbody>{dia.horas.map((x, k) => {
               const t3 = tercio(dia.horas, x);
               return (
                 <tr key={k} className={`border-b border-navy-100 ${k === dia.actual ? 'bg-accent-50 font-semibold' : ''}`}>
-                  <td className="tabular-nums px-2 py-1.5">{tramo(x.h)}{k === dia.actual ? T(lang, ' · ahora', ' · now') : ''}</td>
+                  <td className="tabular-nums px-2 py-1.5">{tramo(x.h)}{k > 0 && dia.horas[k - 1].h === x.h ? T(lang, ' (hora repetida, cambio de hora)', ' (repeated hour, clock change)') : ''}{k === dia.actual ? T(lang, ' · ahora', ' · now') : ''}</td>
                   <td className="px-2 py-1.5">{x.periodo === 'P1' ? T(lang, 'Punta', 'Peak') : x.periodo === 'P2' ? T(lang, 'Llano', 'Standard') : T(lang, 'Valle', 'Off-peak')}</td>
                   <td className="tabular-nums px-2 py-1.5 text-right">{formatNumber(x.sin, 4, lang)}</td>
                   <td className="tabular-nums px-2 py-1.5 text-right">{formatNumber(x.ttc, 4, lang)}</td>

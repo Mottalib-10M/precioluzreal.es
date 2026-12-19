@@ -198,6 +198,25 @@ export function mejorInicio(precios: number[], duracionH: number, kwh: number, d
   return best;
 }
 
+/** Precio con impuestos por hora de reloj (24 valores). El día de 25 horas usa la primera hora 2; el de 23,
+ *  la hora 2 (que no existe) toma el precio de la siguiente: así el índice es siempre la hora de inicio. */
+export const porReloj = (horas: Hora[]): number[] => Array.from({ length: 24 }, (_, h) => (horas.find((x) => x.h === h) ?? horas.find((x) => x.h > h) ?? horas[horas.length - 1]).ttc);
+
+/** Horas de reloj del tramo cuyo precio no está publicado (índice ≥ `publicadas` en la serie hoy + mañana). */
+export const horasEstimadas = (inicio: number, duracionH: number, publicadas: number) => Math.max(0, Math.ceil(inicio + duracionH - 1e-9) - Math.max(Math.floor(inicio + 1e-9), publicadas));
+
+/** Mejor y peor inicio (paso de 15 minutos) entre `desde` y `hastaInicio`. Con `fin`, solo cuentan los tramos
+ *  que terminan antes de esa hora (modo « solo precios publicados »); null si ninguno cabe entero. */
+export function buscarInicio(precios: number[], duracionH: number, kwh: number, desde: number, hastaInicio: number, fin = Infinity): { b: { inicio: number; coste: number }; w: { inicio: number; coste: number } } | null {
+  let b = { inicio: 0, coste: Infinity }, w = { inicio: 0, coste: -Infinity };
+  for (let s = desde; s <= hastaInicio && s + duracionH <= fin + 1e-9; s += 0.25) {
+    const c = costeTramo(precios, s, duracionH, kwh);
+    if (c < b.coste) b = { inicio: s, coste: c };
+    if (c > w.coste) w = { inicio: s, coste: c };
+  }
+  return Number.isFinite(b.coste) ? { b, w } : null;
+}
+
 /** Media mensual del término de energía (€/kWh sin impuestos y con impuestos) de los días con datos. */
 export function mediasMensuales(hist: Record<string, DiaPVPC>, kw = 4.6) {
   const meses: Record<string, { sin: number; ttc: number; n: number; min: number; max: number; dias: number }> = {};

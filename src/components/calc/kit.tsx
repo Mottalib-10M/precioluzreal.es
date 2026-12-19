@@ -31,6 +31,9 @@ export function useParams<K extends string>(defs: Record<K, number>): [Record<K,
   return [v, set];
 }
 
+/** Estado del precio del día: publicado por Red Eléctrica o estimación propia. */
+export type Estado = 'oficial' | 'estimado';
+
 /** Fecha (AAAA-MM-DD) y hora decimal de Madrid; null en el primer render (HTML del build). */
 export function useAhora(): { fecha: string; hora: number } | null {
   const [a, setA] = useState<{ fecha: string; hora: number } | null>(null);
@@ -51,6 +54,10 @@ interface PanelProps {
   lang: L; head: string; value: string; sub?: string; rows: Row[]; notes?: ReactNode[];
   bar?: { segments: Array<{ label: string; value: number; color: string }>; total: number; aria: string };
   hyp?: string; methodHref?: string; copyText: string; children?: ReactNode; badge?: ReactNode;
+  /** Precio del día: publicado por Red Eléctrica o estimación propia. El texto copiado siempre lo dice. */
+  estado?: Estado;
+  /** Valores de ESTA calculadora para el enlace compartido: en la portada hay dos y la última en cambiar ganaba. */
+  params?: Record<string, number>;
 }
 /** Lignes libellé / montant du résultat ; aussi posées sous les champs quand le résultat est bien plus haut qu'eux (FacturaCalc). */
 export function Lineas({ rows, className = 'mt-4' }: { rows: PanelProps['rows']; className?: string }) {
@@ -61,9 +68,10 @@ export function Lineas({ rows, className = 'mt-4' }: { rows: PanelProps['rows'];
   );
 }
 
-export function ResultPanel({ lang, head, value, sub, rows, notes = [], bar, hyp, methodHref, copyText, children, badge }: PanelProps) {
+export function ResultPanel({ lang, head, value, sub, rows, notes = [], bar, hyp, methodHref, copyText, children, badge, estado, params }: PanelProps) {
   const [copied, setCopied] = useState(false);
-  const copy = () => { navigator.clipboard?.writeText(`${copyText} · ${lienPartage()}`).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }); };
+  const sello = estado === 'estimado' ? T(lang, ' (estimación, pendiente de Red Eléctrica)', ' (estimate, pending Red Eléctrica)') : estado === 'oficial' ? T(lang, ' (precio publicado por Red Eléctrica)', ' (price published by Red Eléctrica)') : '';
+  const copy = () => { navigator.clipboard?.writeText(`${copyText}${sello} · ${lienPartage(params)}`).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }); };
   const btn = 'rounded-lg border border-navy-300 bg-white px-3 py-2 font-medium text-navy-800 hover:bg-navy-50';
   return (
     <div aria-live="polite" data-resultat className="mt-6 rounded-xl border border-accent-200 bg-accent-50/60 p-4 sm:p-5 lg:sticky lg:top-20 lg:mt-0">
@@ -79,7 +87,7 @@ export function ResultPanel({ lang, head, value, sub, rows, notes = [], bar, hyp
       {hyp && <details className="mt-3 text-sm text-navy-700"><summary className="cursor-pointer font-medium">{T(lang, 'Hipótesis del cálculo', 'Assumptions')}</summary><p className="mt-2">{hyp} {methodHref && <a href={methodHref} className="underline">{T(lang, 'Método y fuentes', 'Method and sources')}</a>}</p></details>}
       <div className="no-print mt-4 flex flex-wrap gap-2 text-sm">
         <button type="button" onClick={copy} className={btn}>{copied ? T(lang, 'Copiado', 'Copied') : T(lang, 'Copiar el resultado', 'Copy result')}</button>
-        <button type="button" onClick={() => navigator.clipboard?.writeText(lienPartage())} className={btn}>{T(lang, 'Enlace para compartir', 'Share link')}</button>
+        <button type="button" onClick={() => navigator.clipboard?.writeText(lienPartage(params))} className={btn}>{T(lang, 'Enlace para compartir', 'Share link')}</button>
         <button type="button" onClick={() => window.print()} className={btn}>{T(lang, 'Imprimir', 'Print')}</button>
       </div>
     </div>
