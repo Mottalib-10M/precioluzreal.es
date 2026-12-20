@@ -40,6 +40,10 @@ export default function PrecioCalc({ lang, mode = 'hoy', datos, methodHref }: Pr
   const pasada = (i: number) => (dia.actual > i ? T(lang, ', ya pasada', ', already past') : '');
   // Una sola hora: « 1 hora », nunca « 1 horas ».
   const hN = T(lang, n === 1 ? '1 hora' : `${n} horas`, n === 1 ? '1 hour' : `${n} hours`);
+  // Un bloque se da con su hora de inicio Y de fin (09:00–11:00), no solo el inicio.
+  const ini = (h: typeof dia.horas, k: number) => `${tramo(h[k].h).slice(0, 5)}–${tramo(h[k + n - 1].h).slice(6)}`;
+  // Zona horaria de las horas mostradas. En Canarias no se indica: ninguna fuente oficial leída dice si son locales o peninsulares.
+  const zona = canarias ? '' : T(lang, 'hora peninsular', 'mainland Spain time');
   const head = mode === 'baratas'
     ? T(lang, `${n === 1 ? 'La hora más barata' : `Las ${n} horas seguidas más baratas`}${est ? ' (estimación)' : ''}, ${fechaTxt}`, `${n === 1 ? 'Cheapest hour' : `Cheapest ${n} hours in a row`}${est ? ' (estimate)' : ''}, ${fechaTxt}`)
     : T(lang, `Precio medio PVPC${est ? ' estimado' : ''}, ${fechaTxt}`, `${est ? 'Estimated average' : 'Average'} PVPC price, ${fechaTxt}`);
@@ -54,9 +58,10 @@ export default function PrecioCalc({ lang, mode = 'hoy', datos, methodHref }: Pr
     ...(ahora ? [{ label: T(lang, `Ahora (${tramo(ahora.h)})`, `Now (${tramo(ahora.h)})`), value: kwh(val(ahora), lang), strong: mode !== 'baratas' }] : []),
     { label: T(lang, `Hora más barata (${tramo(r.min.h)}${pasada(r.min.i)})`, `Cheapest hour (${tramo(r.min.h)}${pasada(r.min.i)})`), value: kwh(val(r.min), lang) },
     { label: T(lang, `Hora más cara (${tramo(r.max.h)})`, `Most expensive hour (${tramo(r.max.h)})`), value: kwh(val(r.max), lang) },
-    ...(mode !== 'baratas' ? [{ label: T(lang, `Mejor bloque de ${hN}${est ? ' (estimación)' : ''}${pasada(bloque.inicio)}`, `Best ${n}-hour block${est ? ' (estimate)' : ''}${pasada(bloque.inicio)}`), value: `${tramo(dia.horas[bloque.inicio].h).slice(0, 5)} · ${kwh(conImp ? bloque.media : dia.horas.slice(bloque.inicio, bloque.inicio + n).reduce((s, x) => s + x.sin, 0) / n, lang)}` }] : []),
-    ...(resto && quedan[resto.inicio].i !== bloque.inicio ? [{ label: T(lang, `Mejor bloque de ${hN} que queda hoy`, `Best ${n}-hour block left today`), value: `${tramo(quedan[resto.inicio].h).slice(0, 5)} · ${kwh(conImp ? resto.media : sinDe(quedan.slice(resto.inicio, resto.inicio + n)), lang)}` }] : []),
+    ...(mode !== 'baratas' ? [{ label: T(lang, `Mejor bloque de ${hN}${est ? ' (estimación)' : ''}${pasada(bloque.inicio)}`, `Best ${n}-hour block${est ? ' (estimate)' : ''}${pasada(bloque.inicio)}`), value: `${ini(dia.horas, bloque.inicio)} · ${kwh(conImp ? bloque.media : dia.horas.slice(bloque.inicio, bloque.inicio + n).reduce((s, x) => s + x.sin, 0) / n, lang)}` }] : []),
+    ...(resto && quedan[resto.inicio].i !== bloque.inicio ? [{ label: T(lang, `Mejor bloque de ${hN} que queda hoy`, `Best ${n}-hour block left today`), value: `${ini(quedan, resto.inicio)} · ${kwh(conImp ? resto.media : sinDe(quedan.slice(resto.inicio, resto.inicio + n)), lang)}` }] : []),
     { label: conImp ? T(lang, 'Media sin impuestos', 'Average before taxes') : T(lang, 'Media con impuestos', 'Average with taxes'), value: kwh(conImp ? r.mediaSin : r.media, lang), note: true },
+    ...(zona ? [{ label: T(lang, 'Horas indicadas', 'Times shown'), value: zona, note: true }] : []),
   ];
   const aviso = dia.estimado ? (
     <p className="mt-3 rounded-md border-l-4 border-amber-600 bg-amber-50 px-3 py-2 text-sm text-amber-900" role="note">
@@ -76,7 +81,6 @@ export default function PrecioCalc({ lang, mode = 'hoy', datos, methodHref }: Pr
           <SelectField id="pc-region" label={T(lang, 'Dónde vives', 'Where you live')} value={String(v.r)} onChange={(x) => set('r')(Number(x))} options={opcionesRegion(lang)} help={esCeutaMelilla(region) ? T(lang, 'Precio propio de Ceuta y Melilla (columna CYM de Red Eléctrica): la punta va de 11 a 15 h y de 19 a 23 h.', 'Ceuta and Melilla’s own price (Red Eléctrica CYM column): peak runs 11 am–3 pm and 7–11 pm.') : undefined} />
           <NumberField id="pc-n" label={T(lang, 'Horas que necesitas', 'Hours you need')} value={n} onChange={set('n')} unit="h" min={1} max={8} lang={lang} help={T(lang, 'De 1 a 8 horas seguidas', 'From 1 to 8 hours in a row')} />
         </div>
-        <p className="text-sm text-navy-700">{T(lang, `${est ? 'Estimación propia del precio PVPC 2.0TD (aún no es el dato de Red Eléctrica)' : 'Precio PVPC 2.0TD de Red Eléctrica'} para ${fechaTxt}, ${conImp ? `con ${impTxt}` : 'sin impuestos'}. Incluye energía, peajes y cargos; la potencia y el contador se pagan aparte (ver la factura).`, `${est ? 'Our own estimate of the PVPC 2.0TD price (not yet the Red Eléctrica figure)' : 'Red Eléctrica PVPC 2.0TD price'} for ${fechaTxt}, ${conImp ? `with ${impTxt}` : 'before taxes'}. Includes energy, tolls and charges; power and meter are billed separately (see the bill).`)}</p>
         {mode === 'baratas' && (
           <div>
             <p className="text-sm font-medium text-navy-800">{T(lang, n === 1 ? 'La hora más barata' : `Las ${n} horas más baratas (no seguidas)`, n === 1 ? 'The cheapest hour' : `The ${n} cheapest hours (not necessarily in a row)`)}</p>
@@ -86,8 +90,10 @@ export default function PrecioCalc({ lang, mode = 'hoy', datos, methodHref }: Pr
       </>}
       result={<ResultPanel lang={lang} head={head} value={value} rows={rows} methodHref={methodHref} badge={aviso}
         hyp={T(lang, 'Término de energía del PVPC (columna PCB del archivo de Red Eléctrica, o CYM en Ceuta y Melilla) multiplicado por (1 + impuesto eléctrico) y por (1 + IVA, IGIC o IPSI) vigentes ese día. Hora de Madrid.', 'PVPC energy term (PCB column of the Red Eléctrica file, or CYM in Ceuta and Melilla) multiplied by (1 + electricity tax) and by (1 + VAT, IGIC or IPSI) in force that day. Madrid time.')}
-        copyText={`${head}: ${value}`} estado={est ? 'estimado' : 'oficial'} params={v} />}
+        copyText={`${head}: ${value}${zona ? ` (${zona})` : ''}`} estado={est ? 'estimado' : 'oficial'} params={v} />}
       after={<>
+        {/* Texto explicativo después del resultado: en el móvil, fecha, precio de ahora y estado van antes (2026-12-20). */}
+        <p className="mb-4 text-sm text-navy-700" data-explica>{T(lang, `${est ? 'Estimación propia del precio PVPC 2.0TD (aún no es el dato de Red Eléctrica)' : 'Precio PVPC 2.0TD de Red Eléctrica'} para ${fechaTxt}, ${conImp ? `con ${impTxt}` : 'sin impuestos'}. Incluye energía, peajes y cargos; la potencia y el contador se pagan aparte (ver la factura).`, `${est ? 'Our own estimate of the PVPC 2.0TD price (not yet the Red Eléctrica figure)' : 'Red Eléctrica PVPC 2.0TD price'} for ${fechaTxt}, ${conImp ? `with ${impTxt}` : 'before taxes'}. Includes energy, tolls and charges; power and meter are billed separately (see the bill).`)}</p>
         <Grafico horas={dia.horas} lang={lang} actual={dia.actual} marca={mode === 'baratas' ? { inicio: bloque.inicio, n } : undefined} conImp={conImp} estimado={est} aria={T(lang, `Precio de la luz hora a hora, ${fechaTxt}`, `Hourly electricity price, ${fechaTxt}`)} />
         <div className="mt-4 overflow-x-auto">
           <table className="journal w-full text-sm">

@@ -127,6 +127,14 @@ describe('series del día', () => {
     expect(r.max.h).toBe(2);
     expect(mejorBloque(horas, 2).inicio).toBe(0); // (100+50)/2 < (50+200)/2 < (200+80)/2
   });
+  it('precios iguales: gana el primer bloque del día; un bloque nunca pasa de medianoche', () => {
+    const iguales = diaConImpuestos('2026-10-15', { p: [80, 80, 80, 80, 80], t: [0, 0, 0, 0, 0] });
+    expect(mejorBloque(iguales, 2).inicio).toBe(0);
+    const tarde = diaConImpuestos('2026-10-15', { p: [200, 200, 200, 50], t: [0, 0, 0, 0] });
+    const b = mejorBloque(tarde, 2); // la última hora es la más barata, pero el bloque de 2 h debe caber en el día
+    expect(b.inicio + 2).toBeLessThanOrEqual(tarde.length);
+    expect(b.inicio).toBe(2);
+  });
   it('coste de un tramo: 2 kWh en 2 h desde las 0:30 sobre 0,1 / 0,2 / 0,3 €/kWh → 0,40 €', () => {
     expect(costeTramo([0.1, 0.2, 0.3], 0.5, 2, 2)).toBeCloseTo(0.4, 10);
   });
