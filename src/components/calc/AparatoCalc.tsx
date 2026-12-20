@@ -78,7 +78,7 @@ export default function AparatoCalc({ lang, aparato, datos, precioLibre, methodH
     { label: T(lang, 'Al año, siempre a la mejor hora', 'Per year, always at the best time'), value: eur(anual(delDia.b.coste), lang), note: true },
   ];
   const aviso = usaEstimado ? (
-    <p className="mt-3 rounded-md border-l-4 border-amber-600 bg-amber-50 px-3 py-2 text-sm text-amber-900" role="note">{T(lang, 'Parte de las horas usa el precio medio estimado (Red Eléctrica aún no ha publicado ese día): no es el precio exacto.', 'Some hours use the estimated average price (Red Eléctrica has not published that day yet): not the exact price.')}</p>
+    <p className="mt-3 rounded-md border-l-4 border-amber-600 bg-amber-50 px-3 py-2 text-sm text-amber-900" role="note">{T(lang, 'Parte de las horas usa el precio medio estimado (ese día aún no figura en nuestros datos): no es el precio exacto.', 'Some hours use the estimated average price (that day is not in our data yet): not the exact price.')}</p>
   ) : null;
   return (
     <div {...(secundario ? { 'data-simulateur-secondaire': '' } : {})}>

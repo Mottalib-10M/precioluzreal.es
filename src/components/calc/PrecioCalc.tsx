@@ -66,8 +66,10 @@ export default function PrecioCalc({ lang, mode = 'hoy', datos, methodHref }: Pr
   const aviso = dia.estimado ? (
     <p className="mt-3 rounded-md border-l-4 border-amber-600 bg-amber-50 px-3 py-2 text-sm text-amber-900" role="note">
       {v.d === 1
-        ? T(lang, `Red Eléctrica aún no ha publicado el precio de mañana (suele hacerlo hacia las 20:15). Mientras tanto: precio medio estimado, no el precio exacto del día (media hora a hora de los ${dia.diasUsados} últimos días del mismo tipo).`, `Red Eléctrica has not yet published tomorrow’s price (usually around 8:15 pm). Meanwhile: estimated average price, not the exact price for the day (hour-by-hour average of the last ${dia.diasUsados} days of the same type).`)
+        ? T(lang, `El precio de mañana aún no figura en nuestros datos (Red Eléctrica suele publicarlo hacia las 20:15 y la página se actualiza después). Mientras tanto: precio medio estimado, no el precio exacto del día (media hora a hora de los ${dia.diasUsados} últimos días del mismo tipo).`, `Tomorrow’s price is not in our data yet (Red Eléctrica usually publishes it around 8:15 pm and this page updates afterwards). Meanwhile: estimated average price, not the exact price for the day (hour-by-hour average of the last ${dia.diasUsados} days of the same type).`)
         : T(lang, `Precio medio estimado, no el precio exacto del día: el dato oficial de este día no estaba disponible al generar la página (media hora a hora de los ${dia.diasUsados} últimos días del mismo tipo).`, `Estimated average price, not the exact price for the day: the official figure was not available when this page was built (hour-by-hour average of the last ${dia.diasUsados} days of the same type).`)}
+      {/* Mañana sin publicar: cuándo se actualizaron los datos por última vez, junto al aviso (no al pie de la tabla). */}
+      {v.d === 1 && <span className="mt-1 block">{T(lang, `Última actualización de los datos: ${displayDate(datos.generadoFecha, tag)} a las ${datos.generadoHora} (hora de Madrid).`, `Data last updated: ${displayDate(datos.generadoFecha, tag)} at ${datos.generadoHora} (Madrid time).`)}</span>}
     </p>
   ) : null;
   return (
