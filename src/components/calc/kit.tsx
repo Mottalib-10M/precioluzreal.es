@@ -23,11 +23,14 @@ export function useParams<K extends string>(defs: Record<K, number>): [Record<K,
   const [v, setV] = useState<Record<K, number>>(defs);
   useEffect(() => {
     const u = readParams(window.location.search);
-    if (![...u.keys()].length) return;
-    setV((o) => Object.fromEntries(Object.keys(o).map((k) => [k, num(u, k, (o as Record<string, number>)[k])])) as Record<K, number>);
+    // La región elegida (« r ») sigue al visitante al cambiar de idioma o de página: se guarda solo en este navegador, nunca en la dirección.
+    let r = NaN; try { r = Number(sessionStorage.getItem('plr-region') ?? NaN); } catch { /* almacenamiento rechazado */ }
+    const conRegion = 'r' in defs && Number.isFinite(r) && !u.has('r');
+    if (![...u.keys()].length && !conRegion) return;
+    setV((o) => ({ ...(Object.fromEntries(Object.keys(o).map((k) => [k, num(u, k, (o as Record<string, number>)[k])])) as Record<K, number>), ...(conRegion ? { r } : {}) }));
   }, []);
   useEffect(() => { updateURL(v as Record<string, number>); }, [v]);
-  const set = (k: K) => (x: number) => { tocado = true; setV((o) => ({ ...o, [k]: x })); };
+  const set = (k: K) => (x: number) => { tocado = true; if (k === 'r') { try { sessionStorage.setItem('plr-region', String(x)); } catch { /* sin almacenamiento: la región vuelve a la península */ } } setV((o) => ({ ...o, [k]: x })); };
   return [v, set];
 }
 
@@ -95,7 +98,7 @@ export function ResultPanel({ lang, head, value, sub, rows, notes = [], bar, hyp
       {rows.length > 0 && <Lineas rows={rows} />}
       {notes.length > 0 && <ul className="mt-3 space-y-1 text-sm text-navy-700">{notes.map((n, i) => <li key={i}>{n}</li>)}</ul>}
       {children}
-      {hyp && <details className="mt-3 text-sm text-navy-700"><summary className="cursor-pointer font-medium">{T(lang, 'Hipótesis del cálculo', 'Assumptions')}</summary><p className="mt-2">{hyp} {methodHref && <a href={methodHref} className="underline">{T(lang, 'Método y fuentes', 'Method and sources')}</a>}</p></details>}
+      {hyp && <details className="mt-3 text-sm text-navy-700"><summary className="cursor-pointer py-3 font-medium">{T(lang, 'Hipótesis del cálculo', 'Assumptions')}</summary><p className="mt-2">{hyp} {methodHref && <a href={methodHref} className="underline">{T(lang, 'Método y fuentes', 'Method and sources')}</a>}</p></details>}
       <div className="no-print mt-4 flex flex-wrap gap-2 text-sm">
         <button type="button" onClick={copy} className={btn}>{copied ? T(lang, 'Copiado', 'Copied') : T(lang, 'Copiar el resultado', 'Copy result')}</button>
         <button type="button" onClick={() => navigator.clipboard?.writeText(lienPartage(params))} className={btn}>{T(lang, 'Enlace para compartir', 'Share link')}</button>
