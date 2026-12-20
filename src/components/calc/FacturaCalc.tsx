@@ -80,8 +80,8 @@ export default function FacturaCalc({ lang, mode = 'factura', datos, precioLibre
         {v.b > 0 && <div className="grid grid-cols-2 gap-x-4"><NumberField id="fc-per" label={T(lang, 'Personas en casa', 'People at home')} value={v.per} onChange={set('per')} min={1} max={12} lang={lang} help={T(lang, `Límite con descuento: ${nr(lim, lang)} kWh al año.`, `Discount limit: ${nr(lim, lang)} kWh a year.`)} /></div>}
         {mode === 'comparar' && (
           <div className="grid grid-cols-2 gap-x-4">
-            <NumberField id="fc-lib" label={T(lang, 'Precio fijo de la energía', 'Fixed energy price')} value={v.lib} onChange={set('lib')} unit="c€/kWh" min={0} max={200} decimals={2} lang={lang} help={T(lang, 'En céntimos y sin impuestos: 0,1299 €/kWh son 12,99.', 'In cents, before tax: 0.1299 €/kWh is 12.99.')} />
-            <NumberField id="fc-plib" label={T(lang, 'Precio de la potencia', 'Power price')} value={v.plib} onChange={set('plib')} unit="c€/kW·día" min={0} max={200} decimals={2} lang={lang} help={T(lang, 'En céntimos: 0,0864 €/kW·día son 8,64.', 'In cents: 0.0864 €/kW·day is 8.64.')} />
+            <NumberField id="fc-lib" label={T(lang, 'Precio fijo de la energía', 'Fixed energy price')} value={v.lib} onChange={set('lib')} unit={T(lang, 'cént.', 'cents')} min={0} max={200} decimals={2} lang={lang} help={T(lang, 'En céntimos y sin impuestos: 0,1299 €/kWh son 12,99.', 'In cents, before tax: 0.1299 €/kWh is 12.99.')} />
+            <NumberField id="fc-plib" label={T(lang, 'Precio de la potencia', 'Power price')} value={v.plib} onChange={set('plib')} unit={T(lang, 'cént.', 'cents')} min={0} max={200} decimals={2} lang={lang} help={T(lang, 'En céntimos: 0,0864 €/kW·día son 8,64.', 'In cents: 0.0864 €/kW·day is 8.64.')} />
           </div>
         )}
         <p className="text-sm text-navy-700">{T(lang, `Precios PVPC reales de ${periodo}, hora a hora, con el reparto de consumo tipo que publica Red Eléctrica. Peajes, cargos e impuestos de ${P.year} del BOE.`, `Actual hourly PVPC prices for ${periodo}, with Red Eléctrica’s standard consumption profile. ${P.year} tolls, charges and taxes from the BOE.`)}</p>

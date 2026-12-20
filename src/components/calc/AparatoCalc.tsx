@@ -113,7 +113,7 @@ export default function AparatoCalc({ lang, aparato, datos, precioLibre, methodH
             </div>
           </>)}
           <div className="grid grid-cols-2 gap-x-4">
-            <NumberField id={`ap-${aparato}-libre`} label={T(lang, 'Tu precio fijo (libre)', 'Your fixed price')} value={v.libre} onChange={set('libre')} unit="c€/kWh" min={0} max={200} decimals={2} lang={lang} help={T(lang, 'En céntimos, sin impuestos: 0,1299 €/kWh son 12,99. Por defecto, la media PVPC de 30 días.', 'In cents, before tax: 0.1299 €/kWh is 12.99. Default: the 30-day PVPC average.')} />
+            <NumberField id={`ap-${aparato}-libre`} label={T(lang, 'Tu precio fijo (libre)', 'Your fixed price')} value={v.libre} onChange={set('libre')} unit={T(lang, 'cént.', 'cents')} min={0} max={200} decimals={2} lang={lang} help={T(lang, 'En céntimos, sin impuestos: 0,1299 €/kWh son 12,99. Por defecto, la media PVPC de 30 días.', 'In cents, before tax: 0.1299 €/kWh is 12.99. Default: the 30-day PVPC average.')} />
             {(aparato === 'coche' || aparato === 'generico') && <NumberField id={`ap-${aparato}-usos`} label={T(lang, 'Usos por semana', 'Uses per week')} value={v.usos} onChange={set('usos')} min={0} max={50} lang={lang} />}
           </div>
           <Toggle id={`ap-${aparato}-pub`} label={T(lang, 'Precios para buscar la mejor hora', 'Prices used to find the best time')} value={String(v.pub === 1 ? 1 : 0)} onChange={(x) => set('pub')(Number(x))} options={[{ value: '0', label: T(lang, 'Todos', 'All') }, { value: '1', label: T(lang, 'Publicados', 'Published') }]} />

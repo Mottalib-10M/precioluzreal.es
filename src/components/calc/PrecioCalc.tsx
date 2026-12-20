@@ -38,8 +38,10 @@ export default function PrecioCalc({ lang, mode = 'hoy', datos, methodHref }: Pr
   const resto = quedan.length >= n ? mejorBloque(quedan, n) : null;
   const sinDe = (h: typeof dia.horas) => h.reduce((s, x) => s + x.sin, 0) / h.length;
   const pasada = (i: number) => (dia.actual > i ? T(lang, ', ya pasada', ', already past') : '');
+  // Una sola hora: « 1 hora », nunca « 1 horas ».
+  const hN = T(lang, n === 1 ? '1 hora' : `${n} horas`, n === 1 ? '1 hour' : `${n} hours`);
   const head = mode === 'baratas'
-    ? T(lang, `Las ${n} horas seguidas más baratas${est ? ' (estimación)' : ''}, ${fechaTxt}`, `Cheapest ${n} hours in a row${est ? ' (estimate)' : ''}, ${fechaTxt}`)
+    ? T(lang, `${n === 1 ? 'La hora más barata' : `Las ${n} horas seguidas más baratas`}${est ? ' (estimación)' : ''}, ${fechaTxt}`, `${n === 1 ? 'Cheapest hour' : `Cheapest ${n} hours in a row`}${est ? ' (estimate)' : ''}, ${fechaTxt}`)
     : T(lang, `Precio medio PVPC${est ? ' estimado' : ''}, ${fechaTxt}`, `${est ? 'Estimated average' : 'Average'} PVPC price, ${fechaTxt}`);
   const value = mode === 'baratas' ? `${tramo(dia.horas[bloque.inicio].h).slice(0, 5)}–${tramo(dia.horas[bloque.inicio + n - 1].h).slice(6)}` : kwh(mediaSel, lang);
   const impTxt = imp.indirecto === 'IGIC'
@@ -48,12 +50,12 @@ export default function PrecioCalc({ lang, mode = 'hoy', datos, methodHref }: Pr
     ? T(lang, `impuesto eléctrico ${formatNumber(imp.iee * 100, 2, lang)} % e IPSI ${formatNumber(imp.iva * 100, 0, lang)} %`, `electricity tax ${formatNumber(imp.iee * 100, 2, lang)}% and ${formatNumber(imp.iva * 100, 0, lang)}% IPSI`)
     : T(lang, `impuesto eléctrico ${formatNumber(imp.iee * 100, 2, lang)} % e IVA ${formatNumber(imp.iva * 100, 0, lang)} %`, `electricity tax ${formatNumber(imp.iee * 100, 2, lang)}% and ${formatNumber(imp.iva * 100, 0, lang)}% VAT`);
   const rows = [
-    ...(mode === 'baratas' ? [{ label: T(lang, `Media de esas ${n} horas`, `Average of those ${n} hours`), value: kwh(conImp ? bloque.media : dia.horas.slice(bloque.inicio, bloque.inicio + n).reduce((s, x) => s + x.sin, 0) / n, lang), strong: true }] : []),
+    ...(mode === 'baratas' ? [{ label: T(lang, n === 1 ? 'Precio de esa hora' : `Media de esas ${n} horas`, n === 1 ? 'Price of that hour' : `Average of those ${n} hours`), value: kwh(conImp ? bloque.media : dia.horas.slice(bloque.inicio, bloque.inicio + n).reduce((s, x) => s + x.sin, 0) / n, lang), strong: true }] : []),
     ...(ahora ? [{ label: T(lang, `Ahora (${tramo(ahora.h)})`, `Now (${tramo(ahora.h)})`), value: kwh(val(ahora), lang), strong: mode !== 'baratas' }] : []),
     { label: T(lang, `Hora más barata (${tramo(r.min.h)}${pasada(r.min.i)})`, `Cheapest hour (${tramo(r.min.h)}${pasada(r.min.i)})`), value: kwh(val(r.min), lang) },
     { label: T(lang, `Hora más cara (${tramo(r.max.h)})`, `Most expensive hour (${tramo(r.max.h)})`), value: kwh(val(r.max), lang) },
-    ...(mode !== 'baratas' ? [{ label: T(lang, `Mejor bloque de ${n} horas${est ? ' (estimación)' : ''}${pasada(bloque.inicio)}`, `Best ${n}-hour block${est ? ' (estimate)' : ''}${pasada(bloque.inicio)}`), value: `${tramo(dia.horas[bloque.inicio].h).slice(0, 5)} · ${kwh(conImp ? bloque.media : dia.horas.slice(bloque.inicio, bloque.inicio + n).reduce((s, x) => s + x.sin, 0) / n, lang)}` }] : []),
-    ...(resto && quedan[resto.inicio].i !== bloque.inicio ? [{ label: T(lang, `Mejor bloque de ${n} horas que queda hoy`, `Best ${n}-hour block left today`), value: `${tramo(quedan[resto.inicio].h).slice(0, 5)} · ${kwh(conImp ? resto.media : sinDe(quedan.slice(resto.inicio, resto.inicio + n)), lang)}` }] : []),
+    ...(mode !== 'baratas' ? [{ label: T(lang, `Mejor bloque de ${hN}${est ? ' (estimación)' : ''}${pasada(bloque.inicio)}`, `Best ${n}-hour block${est ? ' (estimate)' : ''}${pasada(bloque.inicio)}`), value: `${tramo(dia.horas[bloque.inicio].h).slice(0, 5)} · ${kwh(conImp ? bloque.media : dia.horas.slice(bloque.inicio, bloque.inicio + n).reduce((s, x) => s + x.sin, 0) / n, lang)}` }] : []),
+    ...(resto && quedan[resto.inicio].i !== bloque.inicio ? [{ label: T(lang, `Mejor bloque de ${hN} que queda hoy`, `Best ${n}-hour block left today`), value: `${tramo(quedan[resto.inicio].h).slice(0, 5)} · ${kwh(conImp ? resto.media : sinDe(quedan.slice(resto.inicio, resto.inicio + n)), lang)}` }] : []),
     { label: conImp ? T(lang, 'Media sin impuestos', 'Average before taxes') : T(lang, 'Media con impuestos', 'Average with taxes'), value: kwh(conImp ? r.mediaSin : r.media, lang), note: true },
   ];
   const aviso = dia.estimado ? (
@@ -77,7 +79,7 @@ export default function PrecioCalc({ lang, mode = 'hoy', datos, methodHref }: Pr
         <p className="text-sm text-navy-700">{T(lang, `${est ? 'Estimación propia del precio PVPC 2.0TD (aún no es el dato de Red Eléctrica)' : 'Precio PVPC 2.0TD de Red Eléctrica'} para ${fechaTxt}, ${conImp ? `con ${impTxt}` : 'sin impuestos'}. Incluye energía, peajes y cargos; la potencia y el contador se pagan aparte (ver la factura).`, `${est ? 'Our own estimate of the PVPC 2.0TD price (not yet the Red Eléctrica figure)' : 'Red Eléctrica PVPC 2.0TD price'} for ${fechaTxt}, ${conImp ? `with ${impTxt}` : 'before taxes'}. Includes energy, tolls and charges; power and meter are billed separately (see the bill).`)}</p>
         {mode === 'baratas' && (
           <div>
-            <p className="text-sm font-medium text-navy-800">{T(lang, `Las ${n} horas más baratas (no seguidas)`, `The ${n} cheapest hours (not necessarily in a row)`)}</p>
+            <p className="text-sm font-medium text-navy-800">{T(lang, n === 1 ? 'La hora más barata' : `Las ${n} horas más baratas (no seguidas)`, n === 1 ? 'The cheapest hour' : `The ${n} cheapest hours (not necessarily in a row)`)}</p>
             <ul className="mt-1 flex flex-wrap gap-2">{baratas.sort((a, b) => a.i - b.i).map((x) => <li key={x.i} className="tabular-nums rounded-md border border-navy-200 px-2 py-1 text-sm text-navy-800">{tramo(x.h)} · {kwh(val(x), lang)}</li>)}</ul>
           </div>
         )}
