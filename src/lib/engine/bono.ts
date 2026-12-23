@@ -1,6 +1,6 @@
 /**
- * Bono social eléctrico (Real Decreto 897/2017, arts. 3 y 6; descuentos del RDL 7/2026 hasta el
- * 31 de diciembre de 2026). Funciones puras: orientan, no sustituyen la comprobación de la
+ * Bono social eléctrico (Real Decreto 897/2017, arts. 3 y 6; descuentos del RDL 7/2026, prorrogados por el
+ * RDL 49/2026 hasta el 31 de enero de 2027). Funciones puras: orientan, no sustituyen la comprobación de la
  * comercializadora de referencia.
  */
 import { P } from './params';

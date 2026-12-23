@@ -1,27 +1,27 @@
 [
  {
   "page": "/es/luz-ano-que-viene/",
-  "chiffre": "Peajes 2.0TD 2027 (résolution CNMC définitive ; aujourd'hui proposition RAP/DE/009/26 affichée)",
+  "chiffre": "Peajes 2.0TD 2027 (résolution CNMC définitive ; aujourd'hui proposition RAP/DE/009/26 affichée) ; BOE relu le 2026-12-23 (sommaires du 17 au 23/12) : rien de paru",
   "source": "CNMC, BOE",
-  "relireLe": "2026-12-22"
+  "relireLe": "2026-12-28"
  },
  {
   "page": "/en/",
-  "chiffre": "2027 tolls and charges (CNMC resolution and Orden TED, BOE)",
+  "chiffre": "2027 tolls and charges (CNMC resolution and Orden TED, BOE) ; BOE relu le 2026-12-23 (sommaires du 17 au 23/12) : rien de paru",
   "source": "CNMC, MITECO, BOE",
-  "relireLe": "2026-12-22"
+  "relireLe": "2026-12-28"
  },
  {
   "page": "/en/electricity-bill-calculator/",
-  "chiffre": "2027 tolls and charges for the bill calculator (params-2027.json)",
+  "chiffre": "2027 tolls and charges for the bill calculator (params-2027.json) ; BOE relu le 2026-12-23 (sommaires du 17 au 23/12) : rien de paru",
   "source": "CNMC, MITECO, BOE",
-  "relireLe": "2026-12-22"
+  "relireLe": "2026-12-28"
  },
  {
   "page": "/es/luz-ano-que-viene/",
-  "chiffre": "Cargos 2.0TD 2027 (Orden TED 2027 ; aujourd'hui proposition MITECO affichée)",
+  "chiffre": "Cargos 2.0TD 2027 (Orden TED 2027 ; aujourd'hui proposition MITECO affichée) ; BOE relu le 2026-12-23 : rien de paru (cargos 2026 : orden du 23/12/2025)",
   "source": "MITECO, BOE",
-  "relireLe": "2026-12-24"
+  "relireLe": "2026-12-29"
  },
  {
   "page": "/es/bono-social-luz/",
@@ -31,9 +31,9 @@
  },
  {
   "page": "/es/bono-social-luz/",
-  "chiffre": "Prórroga éventuelle du bono 42,5 % / 57,5 % en 2027 (sinon 35 % / 50 % appliqués d'office par le moteur)",
+  "chiffre": "Bono social : nouvelle prórroga après le 31/01/2027 (RDL 49/2026, BOE 22/12/2026 : 42,5 % / 57,5 % jusqu'au 31/01/2027 ; sinon 35 % / 50 % appliqués d'office par le moteur au 1er février)",
   "source": "BOE, Real Decreto-ley",
-  "relireLe": "2026-12-30"
+  "relireLe": "2027-01-25"
  },
  {
   "page": "/es/bono-social-luz/",

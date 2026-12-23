@@ -1,4 +1,4 @@
-/** Mini: el descuento del bono social en 2026 y desde el 1 de enero de 2027, si no hay prórroga. */
+/** Mini: el descuento del bono social hasta el 31 de enero de 2027 (RDL 49/2026) y desde el 1 de febrero, si no hay nueva prórroga. */
 import type { MiniSpec } from '../mini-types';
 import { T, eur, pct, type L } from './_kit';
 import { P } from '../engine/params';
@@ -18,14 +18,14 @@ export default (l: L): MiniSpec => ({
     const d27 = sev ? B.descuento_ordinario_severo : B.descuento_ordinario_vulnerable;
     const b = Math.max(0, base);
     return {
-      head: [T(l, 'Descuento al mes desde enero de 2027', 'Discount per month from January 2027'), eur(b * d27, l)],
+      head: [T(l, 'Descuento al mes desde febrero de 2027', 'Discount per month from February 2027'), eur(b * d27, l)],
       rows: [
-        [T(l, `Hasta el 31 de diciembre de 2026 (${pct(d26, l)})`, `Until 31 December 2026 (${pct(d26, l)})`), eur(b * d26, l)],
-        [T(l, `Desde el 1 de enero de 2027 (${pct(d27, l)})`, `From 1 January 2027 (${pct(d27, l)})`), eur(b * d27, l)],
+        [T(l, `Hasta el 31 de enero de 2027 (${pct(d26, l)})`, `Until 31 January 2027 (${pct(d26, l)})`), eur(b * d26, l)],
+        [T(l, `Desde el 1 de febrero de 2027 (${pct(d27, l)})`, `From 1 February 2027 (${pct(d27, l)})`), eur(b * d27, l)],
         [T(l, 'Pagarías de más al mes', 'Extra to pay per month'), eur(b * (d26 - d27), l)],
-        [T(l, 'Pagarías de más en un año', 'Extra to pay over a year'), eur(12 * b * (d26 - d27), l)],
+        [T(l, 'Pagarías de más en doce meses', 'Extra to pay over twelve months'), eur(12 * b * (d26 - d27), l)],
       ],
-      note: T(l, 'Si todo tu consumo está dentro del límite de kWh con descuento y el Gobierno no prorroga los porcentajes de 2026.', 'If all your use is within the discounted kWh limit and the Government does not extend the 2026 rates.'),
+      note: T(l, 'Si todo tu consumo está dentro del límite de kWh con descuento y el Gobierno no prorroga otra vez los porcentajes, que el Real Decreto-ley 49/2026 mantiene hasta el 31 de enero de 2027.', 'If all your use is within the discounted kWh limit and the Government does not extend the rates again; Royal Decree-law 49/2026 keeps them until 31 January 2027.'),
     };
   },
 });

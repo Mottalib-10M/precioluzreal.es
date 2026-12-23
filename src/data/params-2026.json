@@ -215,8 +215,8 @@
     "_fuente": "rd897",
     "descuento_vulnerable": 0.425,
     "descuento_severo": 0.575,
-    "descuento_hasta": "2026-12-31",
-    "_fuente_descuento": "rdl7_2026",
+    "descuento_hasta": "2027-01-31",
+    "_fuente_descuento": "rdl49_2026",
     "descuento_ordinario_vulnerable": 0.35,
     "descuento_ordinario_severo": 0.5,
     "iprem_14_pagas": 8400,
@@ -310,6 +310,7 @@
   "propuesta_2027": {
     "_nota": "Propuestas en audiencia pública, NO definitivas: no se usan en ningún cálculo, solo se muestran en la guía 2027 como « propuesta, pendiente del BOE ». Leídas el 2026-12-10 en los PDF oficiales. Peajes: propuesta de resolución de la CNMC RAP/DE/009/26 (observaciones hasta el 16/12/2026). Cargos: propuesta de orden del MITECO, segmento tarifario 1 (audiencia del 7 al 15/12/2026). Financiación del bono social: propuesta de orden de reparto 2027, apartado d), comercialización. Al publicarse en el BOE, los valores definitivos irán a params-2027.json y este bloque se retira.",
     "retrieved_at": "2026-12-10",
+    "boe_revisado": "2026-12-23",
     "peajes": {
       "potencia_eur_kw_ano": { "P1": 23.054645, "P2": 0.431288 },
       "energia_eur_kwh": { "P1": 0.030961, "P2": 0.015197, "P3": 0.000071 }
@@ -410,6 +411,13 @@
       "label": {
         "es": "Real Decreto-ley 7/2026, de 20 de marzo: bono social al 42,5 % y 57,5 %, IVA e impuesto eléctrico rebajados hasta junio",
         "en": "Royal Decree-law 7/2026 of 20 March: social discount at 42.5% and 57.5%, lower VAT and electricity tax until June"
+      }
+    },
+    "rdl49_2026": {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26787",
+      "label": {
+        "es": "Real Decreto-ley 49/2026, de 21 de diciembre (BOE del 22): artículo 17, bono social al 42,5 % y 57,5 % hasta el 31 de enero de 2027; artículo 16, garantía de suministro hasta la misma fecha",
+        "en": "Royal Decree-law 49/2026 of 21 December (BOE of 22 December): article 17, social discount at 42.5% and 57.5% until 31 January 2027; article 16, supply guarantee until the same date"
       }
     },
     "rdl18_2026": {

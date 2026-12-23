@@ -294,8 +294,10 @@ describe('bono social (RD 897/2017)', () => {
   it('descuentos vigentes 2026 del RDL 7/2026', () => {
     expect([P.bono_social.descuento_vulnerable, P.bono_social.descuento_severo]).toEqual([0.425, 0.575]);
   });
-  it('el descuento sigue la fecha: 42,5/57,5 % el 31/12/2026, 35/50 % el 5/1/2027 sin prórroga', () => {
+  it('el descuento sigue la fecha: 42,5/57,5 % hasta el 31/1/2027 (RDL 49/2026, art. 17), 35/50 % desde el 1/2/2027 sin nueva prórroga', () => {
     expect([descuento('vulnerable', '2026-12-31'), descuento('severo', '2026-12-31')]).toEqual([0.425, 0.575]);
-    expect([descuento('vulnerable', '2027-01-05'), descuento('severo', '2027-01-05'), descuento('no', '2027-01-05')]).toEqual([0.35, 0.5, 0]);
+    expect([descuento('vulnerable', '2027-01-15'), descuento('severo', '2027-01-15')]).toEqual([0.425, 0.575]);
+    expect([descuento('vulnerable', '2027-01-31'), descuento('severo', '2027-01-31')]).toEqual([0.425, 0.575]);
+    expect([descuento('vulnerable', '2027-02-01'), descuento('severo', '2027-02-05'), descuento('no', '2027-02-05')]).toEqual([0.35, 0.5, 0]);
   });
 });
