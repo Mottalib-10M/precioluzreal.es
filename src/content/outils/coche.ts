@@ -21,7 +21,7 @@ export default defineGuide({
   tool: 'aparato',
   toolProps: { aparato: 'coche' },
   related: ['potencia', 'manana', 'baratas', 'periodos'],
-  sources: ['esiosPvpc', 'cnmcCircular3_2020', 'cnmcPeajes2026', 'tedCargos2026'],
+  sources: ['esiosPvpc', 'cnmcCircular3_2020', 'cnmcPeajes2027', 'tedCargos2027', 'cnmcPeajes2026', 'tedCargos2026'],
   es: {
     slug: 'cargar-coche-electrico-precio',
     nav: 'Cargar el coche eléctrico',

@@ -20,7 +20,7 @@ export default defineGuide({
   tool: 'precio',
   toolProps: { mode: 'baratas' },
   related: ['manana', 'finde', 'periodos', 'lavavajillas', 'coche'],
-  sources: ['esiosPvpc', 'cnmcCircular3_2020', 'cnmcPeajes2026', 'tedCargos2026'],
+  sources: ['esiosPvpc', 'cnmcCircular3_2020', 'cnmcPeajes2027', 'tedCargos2027', 'cnmcPeajes2026', 'tedCargos2026'],
   es: {
     slug: 'horas-baratas-luz',
     nav: 'Horas más baratas de la luz',

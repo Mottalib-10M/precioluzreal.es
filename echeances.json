@@ -1,33 +1,9 @@
 [
  {
-  "page": "/es/luz-ano-que-viene/",
-  "chiffre": "Peajes 2.0TD 2027 (résolution CNMC définitive ; aujourd'hui proposition RAP/DE/009/26 affichée) ; BOE relu le 2026-12-23 (sommaires du 17 au 23/12) : rien de paru",
-  "source": "CNMC, BOE",
-  "relireLe": "2026-12-28"
- },
- {
-  "page": "/en/",
-  "chiffre": "2027 tolls and charges (CNMC resolution and Orden TED, BOE) ; BOE relu le 2026-12-23 (sommaires du 17 au 23/12) : rien de paru",
-  "source": "CNMC, MITECO, BOE",
-  "relireLe": "2026-12-28"
- },
- {
-  "page": "/en/electricity-bill-calculator/",
-  "chiffre": "2027 tolls and charges for the bill calculator (params-2027.json) ; BOE relu le 2026-12-23 (sommaires du 17 au 23/12) : rien de paru",
-  "source": "CNMC, MITECO, BOE",
-  "relireLe": "2026-12-28"
- },
- {
-  "page": "/es/luz-ano-que-viene/",
-  "chiffre": "Cargos 2.0TD 2027 (Orden TED 2027 ; aujourd'hui proposition MITECO affichée) ; BOE relu le 2026-12-23 : rien de paru (cargos 2026 : orden du 23/12/2025)",
-  "source": "MITECO, BOE",
-  "relireLe": "2026-12-29"
- },
- {
   "page": "/es/bono-social-luz/",
-  "chiffre": "Financement du bono social 2027 (€/CUPS)",
+  "chiffre": "Financement du bono social 2027 (€/CUPS) ; BOE relu le 2026-12-30 (sommaires du 22 au 30/12) : rien de paru, proposition 4,497131 € affichée dans luz2027",
   "source": "Orden MITECO reparto bono social 2027, BOE",
-  "relireLe": "2026-12-28"
+  "relireLe": "2027-01-08"
  },
  {
   "page": "/es/bono-social-luz/",

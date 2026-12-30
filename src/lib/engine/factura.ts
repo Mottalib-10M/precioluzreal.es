@@ -1,7 +1,7 @@
 /**
  * Factura de la luz 2.0TD: PVPC o precio fijo del mercado libre (funciones puras).
  *
- * Estructura (Real Decreto 216/2014, art. 7; Orden TED/1524/2025; Ley 38/1992; Ley 37/1992):
+ * Estructura (Real Decreto 216/2014, art. 7; Órdenes TED/1524/2025 y TED/1395/2026; Ley 38/1992; Ley 37/1992):
  *  potencia  = kW P1 × (peaje + cargo + margen de comercialización) + kW P2 × (peaje + cargo), €/kW·año × días / 365
  *  energía   = Σ kWh de cada hora × término de energía PVPC de esa hora (o kWh × precio fijo en el mercado libre)
  *  + financiación del bono social (€/punto de suministro·año × días / 365)
@@ -10,18 +10,30 @@
  *  + alquiler del contador
  *  + IVA (o IGIC) sobre el total.
  */
-import { P } from './params';
+import { P, REGULADOS } from './params';
 import { conImpuestos, impuestosDelDia, type Impuestos, type Region } from './pvpc';
 import { descuento } from './bono';
 
-export const POT_P1_PVPC = P.peajes.potencia_eur_kw_ano.P1 + P.cargos.potencia_eur_kw_ano.P1 + P.comercializacion.margen_fijo_eur_kw_ano;
-export const POT_P2_PVPC = P.peajes.potencia_eur_kw_ano.P2 + P.cargos.potencia_eur_kw_ano.P2;
+type Regulado = Pick<typeof P, 'peajes' | 'cargos'>;
+/** Término de potencia del PVPC, €/kW·año sin impuestos (peaje + cargo + margen en P1). */
+export const potenciaRegulada = ({ peajes, cargos }: Regulado) => ({
+  P1: peajes.potencia_eur_kw_ano.P1 + cargos.potencia_eur_kw_ano.P1 + P.comercializacion.margen_fijo_eur_kw_ano,
+  P2: peajes.potencia_eur_kw_ano.P2 + cargos.potencia_eur_kw_ano.P2,
+});
 /** Peajes y cargos del término de energía por periodo, €/kWh. */
-export const REGULADO_ENERGIA = {
-  P1: P.peajes.energia_eur_kwh.P1 + P.cargos.energia_eur_kwh.P1,
-  P2: P.peajes.energia_eur_kwh.P2 + P.cargos.energia_eur_kwh.P2,
-  P3: P.peajes.energia_eur_kwh.P3 + P.cargos.energia_eur_kwh.P3,
-};
+export const reguladoEnergia = ({ peajes, cargos }: Regulado) => ({
+  P1: peajes.energia_eur_kwh.P1 + cargos.energia_eur_kwh.P1,
+  P2: peajes.energia_eur_kwh.P2 + cargos.energia_eur_kwh.P2,
+  P3: peajes.energia_eur_kwh.P3 + cargos.energia_eur_kwh.P3,
+});
+export const { P1: POT_P1_PVPC, P2: POT_P2_PVPC } = potenciaRegulada(P);
+export const REGULADO_ENERGIA = reguladoEnergia(P);
+/** Potencia regulada de los `dias` que acaban en `fecha`, €: cada día con los peajes y cargos de su año. */
+export function potenciaPeriodo(kwP1: number, kwP2: number, dias: number, fecha: string): number {
+  const en2027 = Math.min(dias, Math.max(0, (Date.parse(fecha) - Date.parse('2026-12-31')) / 864e5));
+  const coste = (r: Regulado, n: number) => { const p = potenciaRegulada(r); return (kwP1 * p.P1 + kwP2 * p.P2) * n / 365; };
+  return coste(REGULADOS[2026], dias - en2027) + coste(REGULADOS[2027], en2027);
+}
 
 export interface EntradaFactura {
   dias: number;
@@ -64,7 +76,7 @@ export function factura(e: EntradaFactura): Factura {
   const imp = impuestosDelDia(e.fecha, Math.max(e.kwP1, e.kwP2), region, undefined, e.bono !== undefined && e.bono >= descuento('severo', e.fecha));
   const potencia = e.potenciaLibreKwDia !== undefined
     ? e.potenciaLibreKwDia * Math.max(e.kwP1, e.kwP2) * e.dias
-    : (e.kwP1 * POT_P1_PVPC + e.kwP2 * POT_P2_PVPC) * e.dias / 365;
+    : potenciaPeriodo(e.kwP1, e.kwP2, e.dias, e.fecha);
   const energia = e.energia;
   const financiacionBono = financiacionBonoAnual(e.fecha) * e.dias / 365;
   let descuentoBono = 0, kwhConDescuento = 0;

@@ -16,7 +16,7 @@ export default defineGuide({
   mini: 'periodos',
   miniHref: 'baratas',
   related: ['peajes', 'baratas', 'finde', 'potencia', 'coche'],
-  sources: ['cnmcCircular3_2020', 'festivos2026', 'cnmcPeajes2026', 'tedCargos2026', 'esiosPvpc'],
+  sources: ['cnmcCircular3_2020', 'festivos2026', 'cnmcPeajes2027', 'tedCargos2027', 'cnmcPeajes2026', 'tedCargos2026', 'esiosPvpc'],
   es: {
     slug: 'periodos-horarios-luz',
     nav: 'Punta, llano y valle',
@@ -47,7 +47,7 @@ ${h.table(['Franja', 'Lunes a viernes', 'Sábado, domingo y festivo nacional', '
   ['Punta (P1)', '10:00–14:00 y 18:00–22:00', 'nunca', h.num(v.reg.P1, 6)],
   ['Llano (P2)', '08:00–10:00, 14:00–18:00 y 22:00–24:00', 'nunca', h.num(v.reg.P2, 6)],
   ['Valle (P3)', '00:00–08:00', 'las 24 horas', h.num(v.reg.P3, 6)],
-], `Circular 3/2020 de la CNMC; importes ${P.year} sin impuestos de la Resolución de la CNMC de 18 de diciembre de 2025 y la Orden TED/1524/2025.`, ['l', 'l', 'l', 'r'])}
+], `Circular 3/2020 de la CNMC; importes ${P.year} sin impuestos de la ${P.peajes.norma.es} y la ${P.cargos.norma.es}.`, ['l', 'l', 'l', 'r'])}
 <p>Los importes regulados de la tabla son la diferencia que el periodo introduce en el precio de cada kWh. Entre punta y valle hay ${h.kwh(v.reg.P1 - v.reg.P3, 4)} por kWh antes de impuestos: es lo mínimo que se ahorra pasando un consumo de la punta al valle, aunque la energía costara lo mismo en las dos horas.</p>
 <h2>Cómo se comprueba que el periodo es el correcto</h2>
 <p>El archivo de Red Eléctrica trae, para cada hora, la parte de peajes y cargos que ha incluido en el precio. Este sitio la compara con el periodo que dice la ${h.src('cnmcCircular3_2020', 'Circular 3/2020')} y con los importes del BOE, en todas las horas del año, antes de cada publicación. Si un festivo o un cambio de hora se clasificara mal, las pruebas lo detectarían. Hasta hoy cuadran todas, también el 12 de octubre, festivo nacional que cayó en lunes en 2026.</p>
@@ -89,7 +89,7 @@ ${h.table(['Band', 'Monday to Friday', 'Saturday, Sunday, national holiday', 'To
   ['Peak (P1)', '10:00–14:00 and 18:00–22:00', 'never', h.num(v.reg.P1, 6)],
   ['Standard (P2)', '08:00–10:00, 14:00–18:00 and 22:00–24:00', 'never', h.num(v.reg.P2, 6)],
   ['Off-peak (P3)', '00:00–08:00', 'all 24 hours', h.num(v.reg.P3, 6)],
-], `CNMC Circular 3/2020; ${P.year} amounts before tax from the CNMC Resolution of 18 December 2025 and Order TED/1524/2025.`, ['l', 'l', 'l', 'r'])}
+], `CNMC Circular 3/2020; ${P.year} amounts before tax from the ${P.peajes.norma.en} and ${P.cargos.norma.en}.`, ['l', 'l', 'l', 'r'])}
 <p>The regulated amounts in the table are the difference the period makes to each kWh’s price. Between peak and off-peak there is ${h.kwh(v.reg.P1 - v.reg.P3, 4)} per kWh before tax: the minimum you save by moving use from peak to off-peak, even if energy cost the same at both times.</p>
 <h2>How we check each hour’s period</h2>
 <p>Red Eléctrica’s file includes, for each hour, the tolls-and-charges share it has built into the price. This site compares it with the period set by ${h.src('cnmcCircular3_2020', 'Circular 3/2020')} and with the BOE amounts, on every hour of the year, before each release. If a holiday or a clock change were misclassified, the tests would catch it. So far every hour matches, including 12 October, a national holiday that fell on a Monday in 2026.</p>

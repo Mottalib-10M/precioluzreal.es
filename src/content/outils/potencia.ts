@@ -16,7 +16,7 @@ export default defineGuide({
   order: 3,
   tool: 'potencia',
   related: ['factura', 'peajes', 'libre', 'coche'],
-  sources: ['cnmcPeajes2026', 'tedCargos2026', 'etuComercializacion', 'cnmcCircular3_2020', 'rd1164', 'rd1048'],
+  sources: ['cnmcPeajes2027', 'tedCargos2027', 'cnmcPeajes2026', 'tedCargos2026', 'etuComercializacion', 'cnmcCircular3_2020', 'rd1164', 'rd1048'],
   es: {
     slug: 'potencia-contratada',
     nav: 'Potencia contratada',
@@ -41,8 +41,8 @@ export default defineGuide({
       const v = V(h);
       return `<h2>El precio de un kW de potencia contratada en ${h.P.year}</h2>
 ${h.table(['Pieza', 'Punta-llano (P1)', 'Valle (P2)', 'Norma'], [
-  ['Peaje de transporte y distribución', h.num(h.P.peajes.potencia_eur_kw_ano.P1, 6), h.num(h.P.peajes.potencia_eur_kw_ano.P2, 6), 'Resolución CNMC 18/12/2025'],
-  ['Cargo del sistema', h.num(h.P.cargos.potencia_eur_kw_ano.P1, 6), h.num(h.P.cargos.potencia_eur_kw_ano.P2, 6), 'Orden TED/1524/2025'],
+  ['Peaje de transporte y distribución', h.num(h.P.peajes.potencia_eur_kw_ano.P1, 6), h.num(h.P.peajes.potencia_eur_kw_ano.P2, 6), h.P.peajes.norma.corta.es],
+  ['Cargo del sistema', h.num(h.P.cargos.potencia_eur_kw_ano.P1, 6), h.num(h.P.cargos.potencia_eur_kw_ano.P2, 6), h.P.cargos.norma.es],
   ['Margen de comercialización', h.num(h.P.comercializacion.margen_fijo_eur_kw_ano, 3), '0', 'Orden ETU/1948/2016'],
   ['Total sin impuestos', h.num(h.M.POT_P1_PVPC, 6), h.num(h.M.POT_P2_PVPC, 6), ''],
 ], '€ por kW y año. Con impuesto eléctrico e IVA, multiplica por (1 + impuesto) × (1 + IVA).', ['l', 'r', 'r', 'l'])}
@@ -73,8 +73,8 @@ ${h.table(['Pieza', 'Punta-llano (P1)', 'Valle (P2)', 'Norma'], [
     body: (h) => {
       return `<h2>The price of one kW of contracted power in ${h.P.year}</h2>
 ${h.table(['Component', 'Peak-standard (P1)', 'Off-peak (P2)', 'Source'], [
-  ['Transmission and distribution toll', h.num(h.P.peajes.potencia_eur_kw_ano.P1, 6), h.num(h.P.peajes.potencia_eur_kw_ano.P2, 6), 'CNMC Resolution 18/12/2025'],
-  ['System charge', h.num(h.P.cargos.potencia_eur_kw_ano.P1, 6), h.num(h.P.cargos.potencia_eur_kw_ano.P2, 6), 'Order TED/1524/2025'],
+  ['Transmission and distribution toll', h.num(h.P.peajes.potencia_eur_kw_ano.P1, 6), h.num(h.P.peajes.potencia_eur_kw_ano.P2, 6), h.P.peajes.norma.corta.en],
+  ['System charge', h.num(h.P.cargos.potencia_eur_kw_ano.P1, 6), h.num(h.P.cargos.potencia_eur_kw_ano.P2, 6), h.P.cargos.norma.en],
   ['Retail margin', h.num(h.P.comercializacion.margen_fijo_eur_kw_ano, 3), '0', 'Order ETU/1948/2016'],
   ['Total before tax', h.num(h.M.POT_P1_PVPC, 6), h.num(h.M.POT_P2_PVPC, 6), ''],
 ], '€ per kW per year. With electricity tax and VAT, multiply by (1 + tax) × (1 + VAT).', ['l', 'r', 'r', 'l'])}

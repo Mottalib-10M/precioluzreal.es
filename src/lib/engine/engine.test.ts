@@ -2,10 +2,10 @@
  * Casos de referencia del motor, recalculados a mano (calculadora, fuera del código) a partir de los
  * textos oficiales citados en params-2026.json. Tolerancia: céntimo de euro o 1e-6 €/kWh.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import {
   impuestosDelDia, conImpuestos, periodo, esDiaValle, diaConImpuestos, resumen, mejorBloque, costeTramo, mejorInicio, porReloj, horasEstimadas, buscarInicio, tramo,
-  perfilEstimado, diaOEstimado, factura, financiacionBonoAnual, REGULADO_ENERGIA, POT_P1_PVPC, POT_P2_PVPC,
+  perfilEstimado, diaOEstimado, factura, financiacionBonoAnual, reguladoEnergia, potenciaRegulada, potenciaPeriodo, REGULADOS,
   sceLavadora, kwhLavadora, specLavavajillas, kwhLavavajillas, secHorno, kwhHorno, recarga,
   umbralRenta, categoria, limiteKwh, descuento, HISTORICO, P,
 } from './index';
@@ -96,7 +96,7 @@ describe('periodos 2.0TD (Circular 3/2020)', () => {
     const dias = Object.entries(HISTORICO).filter(([f]) => f >= '2026-01-01' && f <= '2026-12-31');
     expect(dias.length).toBeGreaterThan(200);
     let n = 0;
-    for (const [f, d] of dias) for (const x of diaConImpuestos(f, d)) { expect(Math.abs(x.regulado - REGULADO_ENERGIA[x.periodo])).toBeLessThan(0.00002); n++; }
+    for (const [f, d] of dias) for (const x of diaConImpuestos(f, d)) { expect(Math.abs(x.regulado - reguladoEnergia(REGULADOS[2026])[x.periodo])).toBeLessThan(0.00002); n++; }
     expect(n).toBeGreaterThan(4000);
   });
   it('Ceuta y Melilla: punta 11-15 y 19-23, llano 8-11, 15-19 y 23-24 (Circular 3/2020, art. 7.3)', () => {
@@ -107,7 +107,7 @@ describe('periodos 2.0TD (Circular 3/2020)', () => {
     const dias = Object.entries(HISTORICO).filter(([f, d]) => f >= '2026-01-01' && f <= '2026-12-31' && d.pcm);
     expect(dias.length).toBeGreaterThan(200);
     let n = 0;
-    for (const [f, d] of dias) for (const x of diaConImpuestos(f, d, 4.6, 'melilla')) { expect(Math.abs(x.regulado - REGULADO_ENERGIA[x.periodo])).toBeLessThan(0.00002); n++; }
+    for (const [f, d] of dias) for (const x of diaConImpuestos(f, d, 4.6, 'melilla')) { expect(Math.abs(x.regulado - reguladoEnergia(REGULADOS[2026])[x.periodo])).toBeLessThan(0.00002); n++; }
     expect(n).toBeGreaterThan(4000);
   });
   it('15/10/2026, 10-11 h: punta en la Península (252,03 €/MWh), llano en Ceuta y Melilla (182,57 €/MWh)', () => {
@@ -224,8 +224,32 @@ describe('factura PVPC 2.0TD', () => {
     expect(junio.financiacionBono).toBeCloseTo(0.5736, 4); // 6,979247 × 30 / 365
   });
   it('potencia regulada 2026: P1 = 23,324952 + 4,379461 + 3,113 €/kW·año; P2 = 0,443770 + 0,281653', () => {
-    expect(POT_P1_PVPC).toBeCloseTo(30.817413, 6);
-    expect(POT_P2_PVPC).toBeCloseTo(0.725423, 6);
+    expect(potenciaRegulada(REGULADOS[2026]).P1).toBeCloseTo(30.817413, 6);
+    expect(potenciaRegulada(REGULADOS[2026]).P2).toBeCloseTo(0.725423, 6);
+  });
+  it('2027 (BOE del 29/12/2026): P1 = 23,054645 + 4,194775 + 3,113; P2 = 0,431288 + 0,269775; energía punta 0,030961 + 0,061581', () => {
+    expect(potenciaRegulada(REGULADOS[2027]).P1).toBeCloseTo(30.36242, 6);
+    expect(potenciaRegulada(REGULADOS[2027]).P2).toBeCloseTo(0.701063, 6);
+    expect(reguladoEnergia(REGULADOS[2027]).P1).toBeCloseTo(0.092542, 6);
+  });
+  it('los precios de Red Eléctrica de 2027, cuando los haya, llevan los peajes y cargos de 2027', () => {
+    for (const [f, d] of Object.entries(HISTORICO).filter(([f]) => f >= '2027-01-01' && f <= '2027-12-31'))
+      for (const x of diaConImpuestos(f, d)) expect(Math.abs(x.regulado - reguladoEnergia(REGULADOS[2027])[x.periodo])).toBeLessThan(0.00002);
+  });
+  it('factura a caballo de los dos años: 30 días hasta el 10/01/2027 = 20 días de 2026 + 10 de 2027', () => {
+    expect(potenciaPeriodo(4.6, 4.6, 30, '2027-01-10')).toBeCloseTo((4.6 * 31.542836 * 20 + 4.6 * 31.063483 * 10) / 365, 6);
+    expect(potenciaPeriodo(4.6, 4.6, 30, '2026-12-31')).toBeCloseTo(4.6 * 31.542836 * 30 / 365, 6);
+    expect(potenciaPeriodo(4.6, 4.6, 30, '2027-02-15')).toBeCloseTo(4.6 * 31.063483 * 30 / 365, 6);
+  });
+  it('el año por defecto cambia el 1 de enero de 2027 a medianoche en Madrid', async () => {
+    vi.useFakeTimers();
+    try {
+      for (const [ahora, anio, p1] of [['2026-12-31T22:59:00Z', 2026, 23.324952], ['2026-12-31T23:01:00Z', 2027, 23.054645]] as const) {
+        vi.setSystemTime(new Date(ahora)); vi.resetModules();
+        const m = await import('./params');
+        expect([m.P.year, m.P.peajes.potencia_eur_kw_ano.P1]).toEqual([anio, p1]);
+      }
+    } finally { vi.useRealTimers(); vi.resetModules(); }
   });
   it('30 días, 4,6 kW, 270 kWh y 30 € de energía en octubre de 2026 → 55,23 € (financiación del bono 9,011295 €/año, Orden TED/634/2026)', () => {
     const f = factura({ dias: 30, kwP1: 4.6, kwP2: 4.6, kwh: 270, energia: 30, fecha: '2026-10-15' });

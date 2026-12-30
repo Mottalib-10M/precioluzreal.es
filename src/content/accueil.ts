@@ -3,6 +3,7 @@
  * (h.R), nunca escrita a mano: el texto se rehace en cada build, después de que Red Eléctrica publique.
  */
 import type { Helpers, FAQ } from '../lib/guide-types';
+import type { SourceKey } from '../lib/engine/params';
 
 interface HomeText { title: string; description: string; h1: string; intro: string; resume: (h: Helpers) => string; faqs: (h: Helpers) => FAQ[]; body: (h: Helpers) => string }
 
@@ -41,7 +42,7 @@ export const HOME: Record<'es' | 'en', HomeText> = {
         { q: '¿El precio de la tabla incluye impuestos?', a: `El archivo de Red Eléctrica da el término de energía sin impuestos. Nosotros le sumamos el impuesto eléctrico (${pct(h, v.imp.iee, 2)}) y el IVA (${pct(h, v.imp.iva, 0)}), o el IGIC al 0 % en Canarias para viviendas de hasta 10 kW. La opción «Excluidos» muestra la cifra de Red Eléctrica tal cual.` },
         { q: '¿Por qué el precio sale con 24 horas y no por cuartos de hora?', a: `El mercado mayorista fija un precio cada 15 minutos desde el 1 de octubre de 2025, pero el PVPC que se factura sigue teniendo 24 precios al día: los contadores de los hogares registran el consumo por horas. Los 96 cuartos del mercado los puedes ver en la página de ${'cuartos de hora'}.` },
         { q: '¿Cuál es la hora más barata para poner la lavadora hoy?', a: `Con los precios de hoy, un lavado de ${h.num(v.lav, 2)} kWh (lavadora de 8 kg, clase C, programa eco) sale más barato si empieza a las ${h.M.reloj(v.lavBarata.inicio)}: ${h.eur(v.lavBarata.coste, 2)} con impuestos. La calculadora de esta página lo recalcula con la hora y el aparato que elijas.` },
-        { q: '¿Cuál será el precio de la luz en 2027?', a: `Nadie publica un precio oficial por adelantado: Red Eléctrica da cada día el del día siguiente. Lo ya fijado: el Real Decreto-ley 49/2026 mantiene el bono social en el 42,5 % y el 57,5 % hasta el 31 de enero de 2027; sin nueva prórroga, vuelve al 35 % y al 50 % el 1 de febrero. Los peajes de la CNMC y los cargos del Ministerio para 2027 se esperan en la segunda quincena de diciembre de 2026; el simulador los aplicará en cuanto salgan en el BOE.` },
+        { q: '¿Cuál será el precio de la luz en 2027?', a: `Nadie publica un precio oficial por adelantado: Red Eléctrica da cada día el del día siguiente. Lo ya fijado: el Real Decreto-ley 49/2026 mantiene el bono social en el 42,5 % y el 57,5 % hasta el 31 de enero de 2027; sin nueva prórroga, vuelve al 35 % y al 50 % el 1 de febrero. Los peajes de la CNMC y los cargos del Ministerio para 2027, ya en el BOE, bajan un poco; el simulador los aplica desde el 1 de enero.` },
         { q: '¿El precio es el mismo en toda España?', a: `El término de energía del PVPC es el mismo en la Península, Baleares y Canarias. Cambian los impuestos: en Canarias no se paga IVA sino IGIC, que es del 0 % para la vivienda con hasta 10 kW. Ceuta y Melilla tienen su propio precio, porque allí la punta y el llano empiezan una hora más tarde, y pagan IPSI al 1 % en lugar de IVA, según la ordenanza fiscal de cada ciudad. Elige tu territorio en «Dónde vives».` },
         { q: '¿Qué parte del precio no depende del mercado?', a: `Los peajes de la CNMC y los cargos del Ministerio del término de energía: en ${h.P.year} suman ${h.kwh(v.reg.P1, 4)} en punta, ${h.kwh(v.reg.P2, 4)} en llano y ${h.kwh(v.reg.P3, 4)} en valle, sin impuestos. Por eso el valle, de 0 a 8 horas y todo el fin de semana, parte con ventaja.` },
         { q: '¿Estos precios sirven si tengo una tarifa del mercado libre?', a: `Solo si tu contrato es indexado al mercado. Con una tarifa de precio fijo pagas lo mismo a cualquier hora, y la tabla te sirve para comparar: el simulador de facturas calcula lo que habrías pagado en los últimos 30 días con el PVPC y con tu precio fijo.` },
@@ -81,21 +82,21 @@ ${h.table(['Concepto', '€/kWh'], [
 <p>Desde el 1 de octubre de 2025 el mercado diario fija un precio para cada cuarto de hora, 96 al día. Eso no ha llegado a la factura de los hogares con PVPC: el archivo oficial sigue teniendo 24 filas y los contadores domésticos miden por horas. Lo que paga un consumidor con tarifa regulada es, por tanto, el precio de cada hora. Si tienes una tarifa indexada del mercado libre, o simplemente quieres ver cuánto se mueve el mayorista dentro de una misma hora, la página de ${h.a('cuartos', 'precio por cuartos de hora')} muestra los 96 precios del día junto al PVPC horario.</p>
 
 <h2>De dónde sale cada céntimo</h2>
-<p>El precio de cada hora suma tres bloques. El primero es la energía: desde ${P.year} el ${h.num(P.futuros_pvpc.peso_2026 * 100, 0)} % se compra con productos a plazo (mensuales, trimestrales y anuales) y el resto en el mercado diario, según la metodología del Real Decreto 446/2023 que explica el ${h.src('mitecoRd446', 'Ministerio para la Transición Ecológica')}. El segundo son los peajes de transporte y distribución, que fija la ${h.src('cnmcPeajes2026', 'CNMC')}. El tercero son los cargos del sistema, que fija el Ministerio en la ${h.src('tedCargos2026', 'Orden TED/1524/2025')} y que pagan las renovables con régimen retributivo, el déficit de años anteriores y el sobrecoste de las islas.</p>
+<p>El precio de cada hora suma tres bloques. El primero es la energía: desde 2026 el ${h.num(P.futuros_pvpc.peso_2026 * 100, 0)} % se compra con productos a plazo (mensuales, trimestrales y anuales) y el resto en el mercado diario, según la metodología del Real Decreto 446/2023 que explica el ${h.src('mitecoRd446', 'Ministerio para la Transición Ecológica')}. El segundo son los peajes de transporte y distribución, que fija la ${h.src(P.peajes._fuente as SourceKey, 'CNMC')}. El tercero son los cargos del sistema, que fija el Ministerio en la ${h.src(P.cargos._fuente as SourceKey, P.cargos.norma.es)} y que pagan las renovables con régimen retributivo, el déficit de años anteriores y el sobrecoste de las islas.</p>
 ${h.table(['Periodo 2.0TD', 'Cuándo', 'Peaje (CNMC)', 'Cargo (Ministerio)', 'Total regulado'], [
   ['Punta (P1)', 'laborables de 10 a 14 y de 18 a 22', h.num(P.peajes.energia_eur_kwh.P1, 6), h.num(P.cargos.energia_eur_kwh.P1, 6), h.num(v.reg.P1, 6)],
   ['Llano (P2)', 'laborables de 8 a 10, de 14 a 18 y de 22 a 24', h.num(P.peajes.energia_eur_kwh.P2, 6), h.num(P.cargos.energia_eur_kwh.P2, 6), h.num(v.reg.P2, 6)],
   ['Valle (P3)', 'de 0 a 8, fines de semana y festivos nacionales', h.num(P.peajes.energia_eur_kwh.P3, 6), h.num(P.cargos.energia_eur_kwh.P3, 6), h.num(v.reg.P3, 6)],
-], `Término de energía, €/kWh sin impuestos, ${P.year}. Resolución de la CNMC de 18 de diciembre de 2025 y Orden TED/1524/2025.`, ['l', 'l', 'r', 'r', 'r'])}
+], `Término de energía, €/kWh sin impuestos, ${P.year}. ${P.peajes.norma.es} y ${P.cargos.norma.es}.`, ['l', 'l', 'r', 'r', 'r'])}
 <p>Esos importes regulados explican por qué la noche y el fin de semana suelen ser más baratos aunque el mercado esté caro: en valle la parte regulada es casi nula. Y explican también por qué el mediodía soleado puede ganar al valle: cuando la fotovoltaica hunde el precio de la energía, la parte que queda es la de los peajes y cargos del llano. Lo cuenta con detalle la guía de ${h.a('periodos', 'periodos horarios')}.</p>
 
 <h2>Valores y parámetros ${P.year}</h2>
 <p>Además del precio de cada hora, la factura del PVPC lleva una parte fija que no depende de cuándo consumes. Estos son los importes que usa el simulador, todos sacados del BOE:</p>
 ${h.table(['Concepto', 'Importe', 'Norma'], [
-  ['Peaje de potencia punta-llano (P1)', `${h.num(P.peajes.potencia_eur_kw_ano.P1, 6)} €/kW·año`, 'Resolución CNMC 18/12/2025'],
-  ['Cargo de potencia punta-llano (P1)', `${h.num(P.cargos.potencia_eur_kw_ano.P1, 6)} €/kW·año`, 'Orden TED/1524/2025'],
+  ['Peaje de potencia punta-llano (P1)', `${h.num(P.peajes.potencia_eur_kw_ano.P1, 6)} €/kW·año`, P.peajes.norma.corta.es],
+  ['Cargo de potencia punta-llano (P1)', `${h.num(P.cargos.potencia_eur_kw_ano.P1, 6)} €/kW·año`, P.cargos.norma.es],
   ['Margen de comercialización del PVPC', `${h.num(P.comercializacion.margen_fijo_eur_kw_ano, 3)} €/kW·año`, 'Orden ETU/1948/2016'],
-  ['Peaje + cargo de potencia valle (P2)', `${h.num(P.peajes.potencia_eur_kw_ano.P2 + P.cargos.potencia_eur_kw_ano.P2, 6)} €/kW·año`, 'CNMC y Orden TED/1524/2025'],
+  ['Peaje + cargo de potencia valle (P2)', `${h.num(P.peajes.potencia_eur_kw_ano.P2 + P.cargos.potencia_eur_kw_ano.P2, 6)} €/kW·año`, `CNMC y ${P.cargos.norma.es}`],
   ['Financiación del bono social', `${h.num(P.bono_social_financiacion.eur_cups_ano, 6)} €/año`, 'Orden TED/634/2026 (desde el 26/06/2026)'],
   ['Alquiler del contador inteligente', `${h.num(P.contador.alquiler_eur_mes, 2)} €/mes`, 'Orden ITC/3860/2007'],
   ['Impuesto especial sobre la electricidad', pct(h, v.imp.iee, 8), 'Ley 38/1992'],
@@ -108,12 +109,12 @@ ${h.table(['Concepto', 'Importe', 'Norma'], [
 <h2>Precio de la luz en 2027: lo que ya se sabe</h2>
 <ul>
 <li><strong>Bono social</strong>: el descuento del 42,5 % y del 57,5 % vale hasta el 31 de enero de 2027 (${h.src('rdl49_2026', 'Real Decreto-ley 49/2026')}, BOE del 22 de diciembre de 2026). Sin una nueva prórroga, desde el 1 de febrero de 2027 vuelve al 35 % y al 50 % del ${h.src('rd897', 'Real Decreto 897/2017')}.</li>
-<li><strong>Peajes 2027</strong>: los fija la CNMC por resolución; los de 2026 se publicaron el 18 de diciembre de 2025, así que se esperan en la segunda quincena de diciembre de 2026.</li>
-<li><strong>Cargos 2027</strong>: los fija el Ministerio para la Transición Ecológica por orden; los de 2026 salieron el 23 de diciembre de 2025.</li>
+<li><strong>Peajes 2027</strong>: la ${h.src('cnmcPeajes2027', 'resolución de la CNMC de 23 de diciembre de 2026')} deja el peaje de potencia punta-llano en ${h.num(P.valores_2027.peajes.potencia_eur_kw_ano.P1, 6)} € por kW y año desde el 1 de enero.</li>
+<li><strong>Cargos 2027</strong>: la ${h.src('tedCargos2027', 'Orden TED/1395/2026')} fija el cargo de potencia punta-llano en ${h.num(P.valores_2027.cargos.potencia_eur_kw_ano.P1, 6)} € por kW y año desde el 1 de enero.</li>
 <li><strong>IVA e impuesto eléctrico</strong>: tipos generales sin fecha de fin; no hay rebaja aprobada para 2027.</li>
 <li><strong>Precio de la energía</strong>: Red Eléctrica publica cada día los precios del día siguiente; no existe un precio oficial para 2027 por adelantado.</li>
 </ul>
-<p>El simulador pasará a los valores de 2027 en cuanto se publiquen en el BOE. El detalle, con el tablero de peajes y cargos por periodo, está en ${h.a('luz2027', 'la luz en 2027')}.</p>
+<p>El simulador aplica los valores de 2027 desde el 1 de enero. El detalle, con el tablero de peajes y cargos por periodo, está en ${h.a('luz2027', 'la luz en 2027')}.</p>
 <h2>Ejemplos con los precios de hoy</h2>
 <p>Lo que cuesta un uso de cada aparato si lo enciendes en la mejor y en la peor hora del ${h.dia(v.hoy.fecha)}, con impuestos. Consumos según la etiqueta energética de la Unión Europea, en el límite superior de la clase indicada:</p>
 ${(() => {
@@ -158,7 +159,7 @@ ${(() => {
         { q: 'Do the prices in the table include tax?', a: `Red Eléctrica’s file gives the energy term before tax. We add the electricity tax (${pct(h, v.imp.iee, 2)}) and VAT (${pct(h, v.imp.iva, 0)}), or the Canary Islands’ IGIC at 0% for homes up to 10 kW. The “Excluded” option shows Red Eléctrica’s own figure untouched.` },
         { q: 'Why are there 24 hourly prices and not 96 quarter hours?', a: `The wholesale market has set a price for every 15 minutes since 1 October 2025, but the PVPC that households are billed still has 24 prices a day, because domestic meters record consumption hour by hour. The 96 market quarters are on the quarter-hour price page.` },
         { q: 'What is the cheapest time to run the washing machine today?', a: `With today’s prices, a ${h.num(v.lav, 2)} kWh wash (8 kg machine, class C, eco programme) is cheapest if it starts at ${h.M.reloj(v.lavBarata.inicio)}: ${h.eur(v.lavBarata.coste, 2)} including tax. The second calculator on this page reworks it for the start time and the appliance you choose, with tomorrow’s prices too.` },
-        { q: 'What will electricity cost in Spain in 2027?', a: `No official price is published ahead: Red Eléctrica gives each next day’s prices daily. Already set: Royal Decree-law 49/2026 keeps the bono social at 42.5% and 57.5% until 31 January 2027; without a new extension it returns to 35% and 50% on 1 February. The CNMC tolls and Ministry charges for 2027 are expected in the second half of December 2026; the calculator will apply them once they appear in the BOE.` },
+        { q: 'What will electricity cost in Spain in 2027?', a: `No official price is published ahead: Red Eléctrica gives each next day’s prices daily. Already set: Royal Decree-law 49/2026 keeps the bono social at 42.5% and 57.5% until 31 January 2027; without a new extension it returns to 35% and 50% on 1 February. The CNMC tolls and Ministry charges for 2027, published in the BOE on 29 December 2026, fall slightly; the calculator applies them from 1 January.` },
         { q: 'Is the price the same everywhere in Spain?', a: `The PVPC energy term is the same on the mainland, the Balearics and the Canary Islands. Taxes differ: the Canaries charge IGIC instead of VAT, at 0% for homes with up to 10 kW. Ceuta and Melilla have their own price, because peak and standard hours start an hour later there, and they pay 1% IPSI instead of VAT, under each city’s tax bylaw. Pick your territory under “Where you live”.` },
         { q: 'Which part of the price has nothing to do with the market?', a: `The CNMC tolls and the government charges in the energy term: in ${h.P.year} they add up to ${h.kwh(v.reg.P1, 4)} at peak, ${h.kwh(v.reg.P2, 4)} at standard times and ${h.kwh(v.reg.P3, 4)} off-peak, before tax. That is why off-peak, midnight to 8 am and all weekend, starts with an advantage.` },
         { q: 'I am on a fixed-price deal. Is any of this useful to me?', a: `Only if your contract is indexed to the market. On a fixed price every hour costs the same, and the table becomes a benchmark: the bill calculator works out what the last 30 days would have cost on the PVPC and on your fixed price, taxes on both sides.` },
@@ -198,21 +199,21 @@ ${h.table(['Item', '€/kWh'], [
 <p>Since 1 October 2025 Spain’s day-ahead market has set a price for each quarter hour, 96 a day. That has not reached PVPC households: the official file still has 24 rows and home meters record by the hour, so a regulated-tariff customer pays the price of each hour. If you are on an indexed market deal, or just want to see how much the wholesale price moves within an hour, the ${h.a('cuartos', 'quarter-hour price page')} shows the day’s 96 prices next to the hourly PVPC.</p>
 
 <h2>Where each cent comes from</h2>
-<p>Each hourly price has three parts. First, energy: from ${P.year}, ${h.num(P.futuros_pvpc.peso_2026 * 100, 0)}% of it is bought through forward products (monthly, quarterly and yearly) and the remaining 45% on the day-ahead and intraday markets, under the Royal Decree 446/2023 method described by the ${h.src('mitecoRd446', 'Ministry for the Ecological Transition')}. Second, transmission and distribution tolls, set by the ${h.src('cnmcPeajes2026', 'CNMC')}. Third, system charges, set by the government in ${h.src('tedCargos2026', 'Order TED/1524/2025')}, which pay for subsidised renewables, past tariff deficits and the extra cost of island grids.</p>
+<p>Each hourly price has three parts. First, energy: from 2026, ${h.num(P.futuros_pvpc.peso_2026 * 100, 0)}% of it is bought through forward products (monthly, quarterly and yearly) and the remaining 45% on the day-ahead and intraday markets, under the Royal Decree 446/2023 method described by the ${h.src('mitecoRd446', 'Ministry for the Ecological Transition')}. Second, transmission and distribution tolls, set by the ${h.src(P.peajes._fuente as SourceKey, 'CNMC')}. Third, system charges, set by the government in ${h.src(P.cargos._fuente as SourceKey, P.cargos.norma.en)}, which pay for subsidised renewables, past tariff deficits and the extra cost of island grids.</p>
 ${h.table(['2.0TD period', 'When', 'Toll (CNMC)', 'Charge (Ministry)', 'Regulated total'], [
   ['Peak (P1)', 'weekdays 10–14 and 18–22', h.num(P.peajes.energia_eur_kwh.P1, 6), h.num(P.cargos.energia_eur_kwh.P1, 6), h.num(v.reg.P1, 6)],
   ['Standard (P2)', 'weekdays 8–10, 14–18 and 22–24', h.num(P.peajes.energia_eur_kwh.P2, 6), h.num(P.cargos.energia_eur_kwh.P2, 6), h.num(v.reg.P2, 6)],
   ['Off-peak (P3)', '0–8, weekends and national holidays', h.num(P.peajes.energia_eur_kwh.P3, 6), h.num(P.cargos.energia_eur_kwh.P3, 6), h.num(v.reg.P3, 6)],
-], `Energy term, €/kWh before tax, ${P.year}. CNMC Resolution of 18 December 2025 and Order TED/1524/2025.`, ['l', 'l', 'r', 'r', 'r'])}
+], `Energy term, €/kWh before tax, ${P.year}. ${P.peajes.norma.en} and ${P.cargos.norma.en}.`, ['l', 'l', 'r', 'r', 'r'])}
 <p>Those regulated amounts explain why nights and weekends are usually cheaper even when the market is expensive: off-peak, the regulated part is almost nothing. They also explain why a sunny midday can beat the night: when solar output pushes the energy price down, what is left is the standard-period tolls and charges. The ${h.a('periodos', 'time-of-use periods guide')} goes through it.</p>
 
 <h2>Values and parameters for ${P.year}</h2>
 <p>Besides the hourly price, a PVPC bill has a fixed part that does not depend on when you use power. These are the amounts the calculator uses, all from the BOE:</p>
 ${h.table(['Item', 'Amount', 'Source'], [
-  ['Peak-standard power toll (P1)', `${h.num(P.peajes.potencia_eur_kw_ano.P1, 6)} €/kW·year`, 'CNMC Resolution 18/12/2025'],
-  ['Peak-standard power charge (P1)', `${h.num(P.cargos.potencia_eur_kw_ano.P1, 6)} €/kW·year`, 'Order TED/1524/2025'],
+  ['Peak-standard power toll (P1)', `${h.num(P.peajes.potencia_eur_kw_ano.P1, 6)} €/kW·year`, P.peajes.norma.corta.en],
+  ['Peak-standard power charge (P1)', `${h.num(P.cargos.potencia_eur_kw_ano.P1, 6)} €/kW·year`, P.cargos.norma.en],
   ['PVPC retail margin', `${h.num(P.comercializacion.margen_fijo_eur_kw_ano, 3)} €/kW·year`, 'Order ETU/1948/2016'],
-  ['Off-peak power toll + charge (P2)', `${h.num(P.peajes.potencia_eur_kw_ano.P2 + P.cargos.potencia_eur_kw_ano.P2, 6)} €/kW·year`, 'CNMC and Order TED/1524/2025'],
+  ['Off-peak power toll + charge (P2)', `${h.num(P.peajes.potencia_eur_kw_ano.P2 + P.cargos.potencia_eur_kw_ano.P2, 6)} €/kW·year`, `CNMC and ${P.cargos.norma.en}`],
   ['Social-discount funding', `${h.num(P.bono_social_financiacion.eur_cups_ano, 6)} €/year`, 'Order TED/634/2026 (from 26/06/2026)'],
   ['Smart meter rental', `${h.num(P.contador.alquiler_eur_mes, 2)} €/month`, 'Order ITC/3860/2007'],
   ['Electricity tax', pct(h, v.imp.iee, 8), 'Act 38/1992'],
@@ -225,12 +226,12 @@ ${h.table(['Item', 'Amount', 'Source'], [
 <h2>Electricity price in Spain in 2027: what is already known</h2>
 <ul>
 <li><strong>Bono social</strong>: the 42.5% and 57.5% discounts run until 31 January 2027 (${h.src('rdl49_2026', 'Royal Decree-law 49/2026')}, BOE of 22 December 2026). Without a new extension, from 1 February 2027 they return to the 35% and 50% of ${h.src('rd897', 'Royal Decree 897/2017')}.</li>
-<li><strong>2027 tolls</strong> are set by the CNMC in a resolution; the 2026 ones were published on 18 December 2025, so the 2027 ones are expected in the second half of December 2026.</li>
-<li><strong>2027 charges</strong> are set by the Ministry for the Ecological Transition in an order; the 2026 ones came out on 23 December 2025.</li>
+<li><strong>2027 tolls</strong>: the ${h.src('cnmcPeajes2027', 'CNMC resolution of 23 December 2026')} sets the peak-standard power toll at €${h.num(P.valores_2027.peajes.potencia_eur_kw_ano.P1, 6)} per kW a year from 1 January.</li>
+<li><strong>2027 charges</strong>: ${h.src('tedCargos2027', 'Order TED/1395/2026')} sets the peak-standard power charge at €${h.num(P.valores_2027.cargos.potencia_eur_kw_ano.P1, 6)} per kW a year from 1 January.</li>
 <li><strong>VAT and electricity tax</strong>: standard rates with no end date; no cut has been approved for 2027.</li>
 <li><strong>Energy price</strong>: Red Eléctrica publishes each next day’s prices daily; there is no official 2027 price in advance.</li>
 </ul>
-<p>The calculator will move to the 2027 values as soon as they appear in the BOE. Details, with the toll and charge table by period, are in ${h.a('luz2027', 'electricity in 2027')}.</p>
+<p>The calculator applies the 2027 values from 1 January. Details, with the toll and charge table by period, are in ${h.a('luz2027', 'electricity in 2027')}.</p>
 <h2>Worked examples with today’s prices</h2>
 <p>One use of each appliance at the best and at the worst start time on ${h.dia(v.hoy.fecha)}, with taxes. Energy use follows the EU energy label method, at the top of the class shown:</p>
 ${(() => {

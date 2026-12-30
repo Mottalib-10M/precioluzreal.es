@@ -25,7 +25,7 @@ const H = helpers(lang);
 const path = route('home', lang);
 const resume = x.resume(H);
 const faqs = x.faqs(H);
-const keys: SourceKey[] = ['esiosPvpc', 'cnmcPeajes2026', 'tedCargos2026', 'etuComercializacion', 'ley38Iee', 'ley37Iva', 'rdl25_2026', 'rd216', 'cnmcCircular3_2020', 'igicCanarias', 'reeMercado'];
+const keys: SourceKey[] = ['esiosPvpc', 'cnmcPeajes2027', 'tedCargos2027', 'cnmcPeajes2026', 'tedCargos2026', 'etuComercializacion', 'ley38Iee', 'ley37Iva', 'rdl25_2026', 'rd216', 'cnmcCircular3_2020', 'igicCanarias', 'reeMercado'];
 const sources = keys.map((k) => ({ name: P.sources[k].label[lang], url: P.sources[k].url }));
 const d = PAGE_DATES.accueil;
 const jsonLd = [websiteSchema(lang), organizationSchema(lang), webPageSchema({ name: x.h1, description: x.description, path, lang, updated: d?.maj, published: d?.cree }), webApplicationSchema({ name: x.h1, description: x.description, path, lang, updated: d?.maj }), faqSchema(faqs, lang)];

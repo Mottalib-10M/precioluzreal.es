@@ -14,6 +14,14 @@
       "P1": 0.033261,
       "P2": 0.016409,
       "P3": 7.7e-05
+    },
+    "norma": {
+      "es": "Resolución de la CNMC de 18 de diciembre de 2025",
+      "en": "CNMC Resolution of 18 December 2025",
+      "corta": {
+        "es": "Resolución CNMC 18/12/2025",
+        "en": "CNMC Resolution 18/12/2025"
+      }
     }
   },
   "cargos": {
@@ -33,6 +41,14 @@
       "tnp": 0.1751,
       "otros": 0.0054,
       "_nota": "Orden TED/1524/2025, apartado séptimo: destino del coste de los cargos para la información de la factura."
+    },
+    "norma": {
+      "es": "Orden TED/1524/2025",
+      "en": "Order TED/1524/2025",
+      "publicada": {
+        "es": "27 de diciembre de 2025",
+        "en": "27 December 2025"
+      }
     }
   },
   "comercializacion": {
@@ -307,33 +323,19 @@
       ]
     }
   },
-  "propuesta_2027": {
-    "_nota": "Propuestas en audiencia pública, NO definitivas: no se usan en ningún cálculo, solo se muestran en la guía 2027 como « propuesta, pendiente del BOE ». Leídas el 2026-12-10 en los PDF oficiales. Peajes: propuesta de resolución de la CNMC RAP/DE/009/26 (observaciones hasta el 16/12/2026). Cargos: propuesta de orden del MITECO, segmento tarifario 1 (audiencia del 7 al 15/12/2026). Financiación del bono social: propuesta de orden de reparto 2027, apartado d), comercialización. Al publicarse en el BOE, los valores definitivos irán a params-2027.json y este bloque se retira.",
-    "retrieved_at": "2026-12-10",
-    "boe_revisado": "2026-12-23",
-    "peajes": {
-      "potencia_eur_kw_ano": { "P1": 23.054645, "P2": 0.431288 },
-      "energia_eur_kwh": { "P1": 0.030961, "P2": 0.015197, "P3": 0.000071 }
-    },
-    "cargos": {
-      "potencia_eur_kw_ano": { "P1": 4.132608, "P2": 0.265777 },
-      "energia_eur_kwh": { "P1": 0.060668, "P2": 0.012134, "P3": 0.003033 }
-    },
-    "bono_financiacion_comercializacion_eur_cups": 4.497131
-  },
   "sources": {
-    "cnmcPeajes2027Propuesta": {
-      "url": "https://www.cnmc.es/consultas-publicas/energia/propuesta-resolucion-peajes-acceso-2027",
+    "cnmcPeajes2027": {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27471",
       "label": {
-        "es": "CNMC, propuesta de resolución de peajes de transporte y distribución para 2027 (RAP/DE/009/26), en audiencia pública",
-        "en": "CNMC, draft resolution on network tolls for 2027 (RAP/DE/009/26), under public consultation"
+        "es": "Resolución de 23 de diciembre de 2026 de la CNMC, peajes de transporte y distribución desde el 1 de enero de 2027 (BOE-A-2026-27471)",
+        "en": "CNMC Resolution of 23 December 2026, network tolls from 1 January 2027 (BOE-A-2026-27471)"
       }
     },
-    "tedCargos2027Propuesta": {
-      "url": "https://www.miteco.gob.es/es/energia/participacion/2026/detalle-participacion-publica-k-879.html",
+    "tedCargos2027": {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27419",
       "label": {
-        "es": "MITECO, propuesta de orden de cargos del sistema eléctrico para 2027, en audiencia pública",
-        "en": "Ministry for the Ecological Transition, draft order on electricity system charges for 2027, under public consultation"
+        "es": "Orden TED/1395/2026, de 23 de diciembre, cargos del sistema eléctrico para 2027 (BOE-A-2026-27419)",
+        "en": "Order TED/1395/2026 of 23 December, system charges for 2027 (BOE-A-2026-27419)"
       }
     },
     "esiosPvpc": {
@@ -573,6 +575,64 @@
         "es": "Resolución de 17 de octubre de 2025 de la Dirección General de Trabajo, fiestas laborales de 2026 (BOE-A-2025-21667)",
         "en": "Directorate-General for Labour Resolution of 17 October 2025, 2026 public holidays (BOE-A-2025-21667)"
       }
+    }
+  },
+  "valores_2027": {
+    "_nota": "Valores definitivos 2.0TD desde el 1 de enero de 2027, leídos en el BOE del 29/12/2026 el 2026-12-30. engine/params.ts los pone en lugar de peajes y cargos de 2026 desde esa fecha (hora de Madrid); factura() reparte los días de cada año.",
+    "year": 2027,
+    "desde": "2027-01-01",
+    "retrieved_at": "2026-12-30",
+    "boe_revisado": "2026-12-30",
+    "peajes": {
+      "_fuente": "cnmcPeajes2027",
+      "potencia_eur_kw_ano": {
+        "P1": 23.054645,
+        "P2": 0.431288
+      },
+      "energia_eur_kwh": {
+        "P1": 0.030961,
+        "P2": 0.015197,
+        "P3": 7.1e-05
+      },
+      "norma": {
+        "es": "Resolución de la CNMC de 23 de diciembre de 2026",
+        "en": "CNMC Resolution of 23 December 2026",
+        "corta": {
+          "es": "Resolución CNMC 23/12/2026",
+          "en": "CNMC Resolution 23/12/2026"
+        }
+      }
+    },
+    "cargos": {
+      "_fuente": "tedCargos2027",
+      "potencia_eur_kw_ano": {
+        "P1": 4.194775,
+        "P2": 0.269775
+      },
+      "energia_eur_kwh": {
+        "P1": 0.061581,
+        "P2": 0.012316,
+        "P3": 0.003079
+      },
+      "destino": {
+        "recore": 0.408,
+        "deficit": 0.2319,
+        "tnp": 0.2614,
+        "otros": 0.0987,
+        "_nota": "Orden TED/1395/2026, apartado séptimo."
+      },
+      "norma": {
+        "es": "Orden TED/1395/2026",
+        "en": "Order TED/1395/2026",
+        "publicada": {
+          "es": "29 de diciembre de 2026",
+          "en": "29 December 2026"
+        }
+      }
+    },
+    "bono_financiacion_propuesta": {
+      "_nota": "Propuesta de orden de reparto 2027 (comercialización), NO definitiva; leída el 2026-12-10. Solo se muestra en la guía 2027.",
+      "eur_cups_ano": 4.497131
     }
   }
 }
